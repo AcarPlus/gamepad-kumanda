@@ -359,6 +359,13 @@ public partial class MainWindow : Window
     }
     private void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
     private void Close_Click(object sender, RoutedEventArgs e) => Hide();
+
+    /// <summary>Alt+F4 (ya da kumandadaki "Pencereyi kapat") pencereyi kapatmasın, tepsiye gizlesin.</summary>
+    protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
+    {
+        if (!_app.Quitting) { e.Cancel = true; Hide(); }
+        base.OnClosing(e);
+    }
     private void Quit_Click(object sender, RoutedEventArgs e) => _app.Quit();
     private void ModePill_Click(object sender, MouseButtonEventArgs e) => _app.ToggleLocked();
 

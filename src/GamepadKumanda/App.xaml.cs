@@ -83,6 +83,25 @@ public partial class App : Application
 
     private void OnAppAction(PadAction a)
     {
+        if (a == PadAction.HdrToggle)
+        {
+            // Ekran birkaç yüz ms kararabilir; arayüzü bekletmemek için arka planda
+            Task.Run(() =>
+            {
+                bool? on = null;
+                try { on = GamepadKumanda.Native.Hdr.Toggle(); } catch (Exception ex) { Log.Write("HDR: " + ex.Message); }
+                Log.Write("HDR: " + (on switch { true => "açıldı", false => "kapandı", _ => "HDR destekli ekran bulunamadı" }));
+                Dispatcher.BeginInvoke(() => Osd("", on switch { true => "HDR açık", false => "HDR kapalı", _ => "HDR değiştirilemedi" },
+                    on == null ? "HDR destekleyen ekran bulunamadı" : ""));
+            });
+            return;
+        }
+        if (a is PadAction.VolumeUp or PadAction.VolumeDown or PadAction.Mute)
+        {
+            if (SystemVolume.Read() is { } v)
+                Osd(v.Muted ? "" : "", v.Muted ? "Ses kapalı" : $"Ses %{Math.Round(v.Level * 100)}", "");
+            return;
+        }
         if (a == PadAction.DisplayToggle)
         {
             try
@@ -100,6 +119,7 @@ public partial class App : Application
 
     private void OnModeChanged(bool active, ModeReason reason)
     {
+        Log.Write($"Komut modu {(active ? "açık" : "kapalı")} ({reason}), öndeki: {Foreground.Describe()}");
         _window?.SetMode(active, Engine.Locked);
         if (_modeItem != null) _modeItem.Checked = Engine.Locked;
         if (_tray != null) _tray.Text = active ? "Gamepad Kumanda — komut modu açık" : "Gamepad Kumanda — beklemede";
@@ -141,6 +161,7 @@ public partial class App : Application
         if (_window == null)
         {
             _window = new MainWindow(this);
+            _window.Closed += (_, _) => _window = null; // kapandıysa bir dahakine yenisi açılır
             _window.SetConnection(Pad.Connected);
             _window.SetMode(Engine.Active, Engine.Locked);
         }
@@ -165,8 +186,11 @@ public partial class App : Application
         _tray.MouseClick += (_, e) => { if (e.Button == Forms.MouseButtons.Left) ShowWindow(); };
     }
 
+    public bool Quitting { get; private set; }
+
     public void Quit()
     {
+        Quitting = true;
         Engine.ForceOff(ModeReason.Manual);
         if (_tray != null) { _tray.Visible = false; _tray.Dispose(); }
         if (_saveTimer?.IsEnabled == true) FlushSettings();

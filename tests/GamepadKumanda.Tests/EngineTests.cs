@@ -289,3 +289,22 @@ public class SettingsTests
         finally { File.Delete(path); }
     }
 }
+
+public class SystemTests(Xunit.Abstractions.ITestOutputHelper output)
+{
+    [Fact]
+    public void Hdr_state_is_read_without_changing_anything()
+    {
+        var state = GamepadKumanda.Native.Hdr.State(); // yalnız okur
+        output.WriteLine("HDR durumu: " + (state?.ToString() ?? "HDR'lı ekran yok"));
+        Assert.Equal("HDR aç / kapat", ActionInfo.Name(PadAction.HdrToggle));
+    }
+
+    [Fact]
+    public void Volume_is_read_from_core_audio()
+    {
+        var v = SystemVolume.Read();
+        output.WriteLine("Ses: " + (v?.ToString() ?? "okunamadı"));
+        if (v is { } x) Assert.InRange(x.Level, 0f, 1f);
+    }
+}

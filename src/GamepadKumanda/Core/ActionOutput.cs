@@ -15,9 +15,10 @@ public sealed class ActionOutput(Action<PadAction> appHandler) : IPadOutput
     {
         switch (a)
         {
-            case PadAction.VolumeUp: InputSender.Chord(Vk.VolumeUp); break;
-            case PadAction.VolumeDown: InputSender.Chord(Vk.VolumeDown); break;
-            case PadAction.Mute: InputSender.Chord(Vk.VolumeMute); break;
+            // Ses doğrudan Windows ses aygıtından değişir (oyunda da çalışsın); olmazsa ses tuşu taklidi
+            case PadAction.VolumeUp: if (SystemVolume.Step(true) == null) InputSender.Chord(Vk.VolumeUp); appHandler(a); break;
+            case PadAction.VolumeDown: if (SystemVolume.Step(false) == null) InputSender.Chord(Vk.VolumeDown); appHandler(a); break;
+            case PadAction.Mute: if (SystemVolume.ToggleMute() == null) InputSender.Chord(Vk.VolumeMute); appHandler(a); break;
             case PadAction.PlayPause: InputSender.Chord(Vk.MediaPlayPause); break;
             case PadAction.NextTrack: InputSender.Chord(Vk.MediaNext); break;
             case PadAction.PrevTrack: InputSender.Chord(Vk.MediaPrev); break;
@@ -40,7 +41,7 @@ public sealed class ActionOutput(Action<PadAction> appHandler) : IPadOutput
             case PadAction.RightClick: InputSender.MouseButton(MouseBtn.Right, true); InputSender.MouseButton(MouseBtn.Right, false); break;
             case PadAction.MiddleClick: InputSender.MouseButton(MouseBtn.Middle, true); InputSender.MouseButton(MouseBtn.Middle, false); break;
             case PadAction.CloseWindow: InputSender.Chord(Vk.Alt, Vk.F4); break;
-            case PadAction.DisplayToggle:
+            case PadAction.DisplayToggle or PadAction.HdrToggle:
                 appHandler(a); break;
         }
     }

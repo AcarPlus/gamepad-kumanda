@@ -20,6 +20,8 @@ public sealed class OsdWindow : Window
     private readonly TranslateTransform _move = new();
     private readonly DispatcherTimer _hide;
     private (string Glyph, string Title, string Sub)? _sticky;
+    private readonly DispatcherTimer _keepTop;
+    private string? _lastTitle;
 
     public OsdWindow()
     {
@@ -52,6 +54,15 @@ public sealed class OsdWindow : Window
             if (_sticky is { } s) Display(s.Glyph, s.Title, s.Sub, null, false);
             else FadeOut();
         };
+        // Oyunlar da "en üstte" olabiliyor; kalıcı not dururken saniyede bir öne al
+        _keepTop = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        _keepTop.Tick += (_, _) => { if (_sticky != null && IsVisible) BringToTop(); else _keepTop.Stop(); };
+    }
+
+    private void BringToTop()
+    {
+        var h = new WindowInteropHelper(this).Handle;
+        if (h != 0) SetWindowPos(h, -1 /* HWND_TOPMOST */, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010 /* NOSIZE|NOMOVE|NOACTIVATE */);
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -67,6 +78,7 @@ public sealed class OsdWindow : Window
     {
         _sticky = (glyph, title, subtitle);
         if (!_hide.IsEnabled) Display(glyph, title, subtitle, null, false);
+        _keepTop.Start();
     }
 
     /// <summary>Kalıcı notu kaldırır (o an kısa bir not görünüyorsa o bitince kapanır).</summary>
@@ -88,7 +100,10 @@ public sealed class OsdWindow : Window
         if (swatch.HasValue) _swatch.Background = new SolidColorBrush(swatch.Value);
 
         bool wasHidden = !IsVisible || _card.Opacity < 0.05;
+        bool sameTitle = !wasHidden && _lastTitle == title;
+        _lastTitle = title;
         if (!IsVisible) base.Show();
+        BringToTop();
         UpdateLayout();
         var wa = SystemParameters.WorkArea;
         Left = wa.Left + (wa.Width - ActualWidth) / 2;
@@ -100,6 +115,8 @@ public sealed class OsdWindow : Window
             _card.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200)) { EasingFunction = ease });
             _move.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(26, 0, TimeSpan.FromMilliseconds(320)) { EasingFunction = new BackEase { Amplitude = 0.4, EasingMode = EasingMode.EaseOut } });
         }
+        else if (sameTitle)
+            _card.BeginAnimation(OpacityProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(100)));
         else
         {
             _card.BeginAnimation(OpacityProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(100)));
@@ -121,4 +138,5 @@ public sealed class OsdWindow : Window
 
     [DllImport("user32.dll")] private static extern int GetWindowLong(nint h, int i);
     [DllImport("user32.dll")] private static extern int SetWindowLong(nint h, int i, int v);
+    [DllImport("user32.dll")] private static extern bool SetWindowPos(nint h, nint after, int x, int y, int cx, int cy, uint flags);
 }

@@ -11,7 +11,7 @@
     <RootNamespace>GamepadKumanda</RootNamespace>
     <AssemblyName>GamepadKumanda</AssemblyName>
     <Product>Gamepad Kumanda</Product>
-    <Version>0.9.0</Version>
+    <Version>0.9.1</Version>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>

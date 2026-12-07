@@ -25,7 +25,17 @@ internal static partial class InputSender
     /// <summary>Bizim ürettiğimiz olayları tanımak için işaret.</summary>
     internal static readonly nint Marker = 0x47504B4D; // "GPKM"
 
-    private static void Send(params INPUT[] inputs) => SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<INPUT>());
+    private static long _lastBlockedLog;
+
+    private static void Send(params INPUT[] inputs)
+    {
+        if (SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<INPUT>()) != 0) return;
+        // Öndeki program yönetici olarak çalışıyorsa Windows taklit tuş/fareyi engeller; dakikada bir günlüğe yaz
+        long now = Environment.TickCount64;
+        if (now - _lastBlockedLog < 60_000) return;
+        _lastBlockedLog = now;
+        Core.Log.Write($"Tuş/fare gönderilemedi (hata {Marshal.GetLastPInvokeError()}), öndeki: {Core.Foreground.Describe()}");
+    }
 
     private static INPUT Mouse(uint flags, int dx = 0, int dy = 0, int data = 0) => new()
     {

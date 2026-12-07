@@ -23,7 +23,7 @@ public enum PadAction
     PlayPause, NextTrack, PrevTrack,
     Enter, Escape, Backspace, Space, ArrowUp, ArrowDown, ArrowLeft, ArrowRight,
     TouchKeyboard, StartMenu, TaskView, BrowserBack, BrowserForward, ShowDesktop, Fullscreen,
-    CloseWindow, DisplayToggle,
+    CloseWindow, DisplayToggle, HdrToggle,
 }
 
 public enum StickRole { None, Mouse, Scroll }
@@ -62,6 +62,7 @@ public static class ActionInfo
         PadAction.Fullscreen => "Tam ekran (F11)",
         PadAction.CloseWindow => "Pencereyi kapat (Alt+F4)",
         PadAction.DisplayToggle => "Ekran: yalnız bilgisayar ⇄ genişlet",
+        PadAction.HdrToggle => "HDR aç / kapat",
         _ => a.ToString()
     };
 
