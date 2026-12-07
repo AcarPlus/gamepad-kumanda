@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gamepad Kumanda · Kumandayla bilgisayarı yönet</title>
+<meta name="description" content="Gamepad Kumanda: kumandanı Windows için uzaktan kumandaya çevirir. Koltuktan ya da yataktan fare, kaydırma, tıklama, ses ve medya. Ücretsiz, açık kaynak.">
+<meta property="og:title" content="Gamepad Kumanda">
+<meta property="og:description" content="Turn your gamepad into a remote for Windows: mouse, scrolling, clicks, volume and media from the couch. Free and open source.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://acarplus.github.io/gamepad-kumanda/">
+<meta name="theme-color" content="#07090d">
+<meta property="og:image" content="https://acarplus.github.io/gamepad-kumanda/xbox.png">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
+<script>(function(){var h=document.documentElement;h.classList.add('js');try{var q=new URLSearchParams(location.search).get('lang'),s=localStorage.getItem('dil');h.lang=q==='en'||q==='tr'?q:s||((navigator.language||'tr').toLowerCase().indexOf('tr')===0?'tr':'en')}catch(e){}})()</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="aile.css">
+<style>
+  :root { --a: #5fddf5; --a2: #4b86ff; --a-rgb: 95, 221, 245; --a2-rgb: 75, 134, 255; --a-fg: #06223a; }
+  @media (prefers-color-scheme: light) { :root { --ink: #0a7fb0; --ink2: #2f5fd6; } }
+
+  /* hero: real screenshot of the app; the layout switch flips Xbox / DualSense */
+  .shot { display: block; width: 100%; height: auto; }
+  .shots { position: relative; }
+  .shots img + img { position: absolute; inset: 0; opacity: 0; transition: opacity .45s; }
+  .shots.ps img + img { opacity: 1; }
+  .seg { display: inline-flex; gap: 4px; padding: 4px; margin-left: auto; border-radius: 999px; background: rgba(255, 255, 255, .05); border: 1px solid var(--line); }
+  .seg button { font: 600 12px/1 inherit; font-family: inherit; color: var(--faint); background: none; border: 0; padding: 7px 12px; border-radius: 999px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { color: var(--a-fg); background: linear-gradient(135deg, var(--a), var(--a2)); }
+  .f-mode { left: -26px; bottom: 54px; }
+  .f-game { right: -18px; top: 74px; }
+  .combo { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .combo kbd { font: 600 13px/1 var(--display); padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--card); color: var(--fg); box-shadow: inset 0 -2px 0 rgba(255, 255, 255, .04); }
+  .combo span { align-self: center; color: var(--faint); }
+  .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+  .gallery .card { padding: 0; }
+  .gallery img { display: block; width: 100%; height: auto; }
+  .gallery figcaption { padding: 14px 18px; color: var(--muted); font-size: 14px; }
+  @media (max-width: 860px) { .gallery { grid-template-columns: minmax(0, 1fr); } .f-mode, .f-game { display: none; } }
+</style>
+</head>
+<body data-app="gamepad-kumanda" data-repo="AcarPlus/gamepad-kumanda" data-title-tr="Gamepad Kumanda · Kumandayla bilgisayarı yönet" data-title-en="Gamepad Kumanda · Run your PC with a gamepad">
+<div class="backdrop" aria-hidden="true"><div class="aurora a1"></div><div class="aurora a2"></div></div>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#"><img class="logo" src="logo.png" alt="" width="34" height="34">Gamepad Kumanda</a>
+    <nav class="links" aria-label="Bölümler">
+      <a href="#ozellikler"><span data-tr>Özellikler</span><span data-en>Features</span></a>
+      <a href="#kurulum"><span data-tr>Başlarken</span><span data-en>Get started</span></a>
+      <a href="#sss"><span data-tr>SSS</span><span data-en>FAQ</span></a>
+    </nav>
+    <span class="sp"></span>
+    <button class="iconbtn" id="dil" type="button">EN</button>
+    <a class="iconbtn" href="https://github.com/AcarPlus/gamepad-kumanda" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z" fill="currentColor" stroke="none"/></svg></a>
+    <a class="btn primary small cta" href="https://github.com/AcarPlus/gamepad-kumanda/releases/latest" data-asset="^GamepadKumanda\.exe$"><span data-tr>İndir</span><span data-en>Download</span></a>
+  </div>
+</header>
+<main>
+<section class="hero" style="padding-top:64px">
+  <div class="wrap">
+    <div class="rv">
+      <a class="pill" href="https://github.com/AcarPlus/gamepad-kumanda/releases/latest"><b data-ver>v0.9.0</b><span data-tr>İlk açık sürüm yayında</span><span data-en>First public release is out</span></a>
+      <h1><span data-tr>Kumandan artık <span class="grad">bilgisayarın kumandası.</span></span><span data-en>Your gamepad, <span class="grad">now a remote for your PC.</span></span></h1>
+      <p class="lead" data-tr>Koltuktan ya da yataktan fareyi oynat, sayfayı kaydır, tıkla, sesi ve müziği yönet. Dört tuşa birlikte basana kadar kumanda yalnız oyunundur; bastığında oyunun ortasında bile sesi kısabilirsin.</p>
+      <p class="lead" data-en>Move the mouse, scroll, click and control volume and media from the couch or bed. Until you press four buttons together the gamepad belongs to your game; press them and you can turn the volume down even mid-game.</p>
+      <div class="combo" aria-hidden="true"><kbd data-k="LB|L1">LB</kbd><span>+</span><kbd data-k="RB|R1">RB</kbd><span>+</span><kbd data-k="LS|L3">LS</kbd><span>+</span><kbd data-k="RS|R3">RS</kbd></div>
+      <div class="btns">
+        <a class="btn primary" href="https://github.com/AcarPlus/gamepad-kumanda/releases/latest" data-asset="^GamepadKumanda\.exe$">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 20h14"/></svg>
+          <span data-tr>Windows için indir</span><span data-en>Download for Windows</span>
+        </a>
+        <a class="btn ghost" href="https://github.com/AcarPlus/gamepad-kumanda">
+          <span data-tr>Kaynak kodu</span><span data-en>Source code</span>
+        </a>
+      </div>
+      <div class="meta">
+        <span>Windows 10 / 11</span>
+        <span data-tr>Ücretsiz, açık kaynak (MIT)</span><span data-en>Free &amp; open source (MIT)</span><span data-tr>Kurulumsuz tek dosya</span><span data-en>A single file, no install</span>
+      </div>
+    </div>
+    <div class="stage rv">
+      <div class="float f-mode" aria-hidden="true"><span class="dot"><svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="10" rx="5"/><path d="M7 10.5v3M5.5 12h3"/></svg></span><span><b data-tr>Komut modu açık</b><b data-en>Command mode on</b><small data-tr>kapatmak için birleşime kısa bas</small><small data-en>tap the combo again to turn off</small></span></div>
+      <div class="float f-game" aria-hidden="true"><span class="dot"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></span><span><b data-tr>Oyunda da çalışır</b><b data-en>Works in games too</b><small data-tr>sesi kıs, oyuna dön</small><small data-en>turn it down, back to the game</small></span></div>
+      <div class="win">
+        <div class="win-bar"><i></i><i></i><i></i><span>Gamepad Kumanda</span>
+          <span class="seg" role="group" aria-label="Kumanda düzeni"><button type="button" id="dzX" aria-pressed="true">Xbox</button><button type="button" id="dzP" aria-pressed="false">DualSense</button></span>
+        </div>
+        <div class="shots" id="shots">
+          <img class="shot" src="xbox.png" width="1180" height="780" alt="Gamepad Kumanda, Kumanda sayfası (Xbox düzeni)">
+          <img class="shot" src="dualsense.png" width="1180" height="780" alt="Gamepad Kumanda, Kumanda sayfası (DualSense düzeni)" loading="lazy">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="wrap rv">
+  <div class="stats">
+    <div><b>4</b><span data-tr>tuşla aç, aynı dört tuşla kapat</span><span data-en>buttons to turn it on, the same four to turn it off</span></div>
+    <div><b>30+</b><span data-tr>tuşlara atanabilen iş</span><span data-en>actions to put on any button</span></div>
+    <div><b>1</b><span data-tr>dosya, kurulum yok</span><span data-en>file, nothing to install</span></div>
+    <div><b>0</b><span data-tr>veri dışarı gitmez</span><span data-en>data leaves your PC</span></div>
+  </div>
+</div>
+<section id="ozellikler">
+  <div class="wrap">
+    <div class="rv">
+      <div class="eyebrow"><span data-tr>Özellikler</span><span data-en>Features</span></div>
+      <h2 data-tr>Uzanırken bilgisayarı yönetmek için ne gerekiyorsa.</h2>
+      <h2 data-en>Everything you need to run the PC while lying back.</h2>
+      <p class="sub" data-tr>Film, dizi, müzik ya da tarayıcı: klavye ve fareye uzanmadan.</p>
+      <p class="sub" data-en>Movies, shows, music or the browser, without reaching for the keyboard and mouse.</p>
+    </div>
+    <div class="bento">
+      <div class="card w2 rv">
+        <div class="ic"><svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="10" rx="5"/><path d="M7 10.5v3M5.5 12h3"/><circle cx="16" cy="11" r=".9"/><circle cx="18" cy="13" r=".9"/></svg></div>
+        <h3 data-tr>İstediğin an açılan komut modu</h3><h3 data-en>A command mode you call up any time</h3>
+        <p data-tr>Birleşime kısa bas: kilitli açılır, yine bas: kapanır. Basılı tutarsan yalnız tutarken açık kalır. Oyundayken de açılır; açık kaldıkça ekranın altında küçük bir not durur, böylece hangi modda olduğunu hep bilirsin. Seçtiğin süre hareketsiz kalınca ya da kumanda kopunca kendiliğinden kapanır.</p>
+        <p data-en>Tap the combo to lock it on, tap again to turn it off. Hold it and it stays on only while you hold. It works in games too; while it is on a small notice stays at the bottom of the screen, so you always know which mode you are in. It switches itself off after an idle time you choose or when the gamepad disconnects.</p>
+        <div class="chips"><span class="on" data-tr>Kısa bas: kilitle</span><span class="on" data-en>Tap: lock</span><span class="on" data-tr>Basılı tut: geçici</span><span class="on" data-en>Hold: temporary</span><span data-tr>Oyunda da çalışır</span><span data-en>Works in games</span><span data-tr>Ekranda not</span><span data-en>On-screen notice</span><span data-tr>Hareketsizlikte kapan</span><span data-en>Off when idle</span></div>
+      </div>
+      <div class="card rv">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M6 3l12 9-5.5 1.2L15 20l-2.6 1.2-2.6-6.7L6 18z"/></svg></div>
+        <h3 data-tr>Fare ve kaydırma</h3><h3 data-en>Mouse and scrolling</h3>
+        <p data-tr>Bir çubuk imleci, öbürü sayfayı kaydırır. Hız, ivme eğrisi, ölü bölge ve kaydırma hızı senin elinde.</p>
+        <p data-en>One stick moves the pointer, the other scrolls. Speed, acceleration curve, dead zone and scroll speed are yours to tune.</p>
+      </div>
+      <div class="card rv">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></div>
+        <h3 data-tr>Ses ve medya</h3><h3 data-en>Volume and media</h3>
+        <p data-tr>Sesi aç / kıs (basılı tutunca sürer), sessiz, oynat / duraklat, sonraki ve önceki parça.</p>
+        <p data-en>Volume up / down (repeats while held), mute, play / pause, next and previous track.</p>
+      </div>
+      <div class="card w2 rv">
+        <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+        <h3 data-tr>Her tuşa istediğin iş</h3><h3 data-en>Any action on any button</h3>
+        <p data-tr>Çizimdeki tuşa tıkla, listeden seç: tıklamalar, ok tuşları, Enter, Esc, ekran klavyesi, Başlat menüsü, görev görünümü, tarayıcıda geri / ileri, masaüstü, tam ekran, Alt+F4 ve tek tuşla "yalnız bilgisayar ⇄ genişlet" ekran modu.</p>
+        <p data-en>Click a button on the drawing and pick from the list: clicks, arrow keys, Enter, Esc, the touch keyboard, Start menu, Task View, browser back / forward, desktop, full screen, Alt+F4 and a one-button "PC screen only ⇄ extend" display switch.</p>
+        <div class="chips"><span class="on" data-tr>Tıklamalar</span><span class="on" data-en>Clicks</span><span class="on" data-tr>Ekran klavyesi</span><span class="on" data-en>Touch keyboard</span><span class="on">Alt+F4</span><span class="on" data-tr>Ekran modu</span><span class="on" data-en>Display mode</span><span data-tr>Görev görünümü</span><span data-en>Task View</span><span>F11</span></div>
+      </div>
+      <div class="card rv">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 6.5l5 8.5H7z"/><circle cx="12" cy="12" r="9"/></svg></div>
+        <h3 data-tr>Xbox ya da DualSense</h3><h3 data-en>Xbox or DualSense</h3>
+        <p data-tr>Genel sayfasından düzeni seç: canlı çizim ve tuş adları (A / Çarpı, LB / L1) ona göre değişir.</p>
+        <p data-en>Pick the layout in Settings: the live drawing and the button names (A / Cross, LB / L1) follow it.</p>
+      </div>
+    </div>
+    <div class="gallery">
+      <figure class="card rv"><img src="fare.png" width="1180" height="780" alt="" loading="lazy"><figcaption data-tr>Fare sayfası: çubukların işi ve hareket ayarları</figcaption><figcaption data-en>Mouse page: what the sticks do and how they move</figcaption></figure>
+      <figure class="card rv"><img src="genel.png" width="1180" height="780" alt="" loading="lazy"><figcaption data-tr>Genel sayfası: komut modu, kumanda düzeni, Windows ile başlat</figcaption><figcaption data-en>Settings: command mode, gamepad layout, start with Windows</figcaption></figure>
+    </div>
+  </div>
+</section>
+<section id="kurulum">
+  <div class="wrap">
+    <div class="rv">
+      <div class="eyebrow"><span data-tr>Başlarken</span><span data-en>Get started</span></div>
+      <h2 data-tr>Kurulum yok. Üç adım.</h2>
+      <h2 data-en>No setup. Three steps.</h2>
+      <p class="sub" data-tr>Tek bir exe; .NET ya da başka bir şey kurman gerekmez. Arayüz Türkçe.</p>
+      <p class="sub" data-en>A single exe; no .NET or anything else to install. The interface is in Turkish.</p>
+    </div>
+    <div class="steps">
+      <div class="card step rv"><div class="num"></div>
+        <h3 data-tr>İndir ve aç</h3><h3 data-en>Download and open</h3>
+        <p data-tr><code>GamepadKumanda.exe</code>'yi istediğin klasöre koyup aç. Uygulama tepside bekler.</p>
+        <p data-en>Put <code>GamepadKumanda.exe</code> in any folder and open it. It waits in the tray.</p>
+      </div>
+      <div class="card step rv"><div class="num"></div>
+        <h3 data-tr>Tuşları ayarla</h3><h3 data-en>Set up the buttons</h3>
+        <p data-tr>Çizimdeki tuşlara tıklayıp ne yapacaklarını seç; istersen "Windows açılınca başlat"ı aç.</p>
+        <p data-en>Click the buttons on the drawing and choose what they do; turn on "start with Windows" if you like.</p>
+      </div>
+      <div class="card step rv"><div class="num"></div>
+        <h3 data-tr>Birleşime bas</h3><h3 data-en>Press the combo</h3>
+        <p data-tr><b>LB + RB + LS + RS</b> (DualSense: <b>L1 + R1 + L3 + R3</b>) birlikte: komut modu açılır, ekranda kısa bir bildirim çıkar.</p>
+        <p data-en><b>LB + RB + LS + RS</b> (DualSense: <b>L1 + R1 + L3 + R3</b>) together: command mode turns on and a short notice appears.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="sss">
+  <div class="wrap">
+    <div class="center rv">
+      <div class="eyebrow"><span data-tr>SSS</span><span data-en>FAQ</span></div>
+      <h2 data-tr>Sık sorulanlar</h2><h2 data-en>Questions, answered</h2>
+      <p class="sub"></p>
+    </div>
+    <div class="faq">
+      <details class="rv"><summary><span data-tr>Hangi kumandalar çalışır?</span><span data-en>Which controllers work?</span></summary>
+        <p data-tr>Uygulama XInput okur: Xbox kumandaları ve "Xbox modu" olan çoğu kumanda doğrudan çalışır. DualSense ya da DualShock için Steam Input veya DS4Windows gibi, kumandayı XInput olarak gösteren bir araç gerekir.</p>
+        <p data-en>The app reads XInput: Xbox controllers and most pads with an "Xbox mode" work directly. A DualSense or DualShock needs a tool that presents it as XInput, such as Steam Input or DS4Windows.</p></details>
+      <details class="rv"><summary><span data-tr>Oyun oynarken sorun çıkarır mı?</span><span data-en>Will it get in the way while gaming?</span></summary>
+        <p data-tr>Hayır. Komut modu kapalıyken uygulama yalnız birleşimi bekler; tuşlar ve çubuklar oyuna aynen gider. Oyunun ortasında komut modunu açıp sesi kısabilirsin; açık kaldığı sürece ekranda küçük bir not durur, işin bitince birleşime yine bas. (Oyun da kumandayı okumaya devam eder.)</p>
+        <p data-en>No. With command mode off the app only watches for the combo; buttons and sticks go to the game untouched. You can turn command mode on mid-game to lower the volume; a small notice stays on screen while it is on, and you press the combo again when done. (The game keeps reading the gamepad too.)</p></details>
+      <details class="rv"><summary><span data-tr>Windows "bilinmeyen yayıncı" uyarısı veriyor</span><span data-en>Windows warns about an "unknown publisher"</span></summary>
+        <p data-tr>Uygulama henüz kod imzalı olmadığı için SmartScreen sorar: <b>Ek bilgi → Yine de çalıştır</b>.</p>
+        <p data-en>The app isn't code-signed yet, so SmartScreen asks: <b>More info → Run anyway</b>.</p></details>
+      <details class="rv"><summary><span data-tr>Ayarlar nerede duruyor?</span><span data-en>Where are the settings kept?</span></summary>
+        <p data-tr><code>%APPDATA%\GamepadKumanda</code> klasöründe (ayarlar ve günlük). Uygulama internete bağlanmaz.</p>
+        <p data-en>In <code>%APPDATA%\GamepadKumanda</code> (settings and a log). The app doesn't go online.</p></details>
+    </div>
+  </div>
+</section>
+<section>
+  <div class="wrap">
+    <div class="band rv">
+      <h2 data-tr>Uzan, <span class="grad">kumandayı al.</span></h2>
+      <h2 data-en>Lie back, <span class="grad">pick up the pad.</span></h2>
+      <p class="sub" data-tr>Ücretsiz, tek dosya, açık kaynak, MIT lisanslı.</p>
+      <p class="sub" data-en>Free, a single file, open source, MIT licensed.</p>
+      <div class="btns">
+        <a class="btn primary" href="https://github.com/AcarPlus/gamepad-kumanda/releases/latest" data-asset="^GamepadKumanda\.exe$"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 20h14"/></svg><span data-tr>Gamepad Kumanda'yı indir</span><span data-en>Download Gamepad Kumanda</span></a>
+        <a class="btn ghost" href="https://github.com/AcarPlus/gamepad-kumanda/issues"><span data-tr>Sorun bildir</span><span data-en>Report an issue</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+<section style="padding-top:72px">
+  <div class="wrap">
+    <div class="eyebrow rv"><span data-tr>Aynı aileden</span><span data-en>From the same family</span></div>
+    <div class="family rv" id="aile"></div>
+  </div>
+</section>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <a class="brand" href="#"><img class="logo" src="logo.png" alt="" width="28" height="28">Gamepad Kumanda</a>
+    <div>
+      <p data-tr>Gamepad Kumanda açık kaynaktır (MIT). Microsoft ya da Sony ile bağlantılı değildir; Xbox, Microsoft Corporation'ın; DualSense ve PlayStation, Sony Interactive Entertainment'ın ticari markalarıdır.</p>
+      <p data-en>Gamepad Kumanda is open source (MIT). It is not affiliated with Microsoft or Sony; Xbox is a trademark of Microsoft Corporation, DualSense and PlayStation are trademarks of Sony Interactive Entertainment.</p>
+      <p>© <span id="yil">2026</span> AcarPlus</p>
+    </div>
+    <nav><a href="https://github.com/AcarPlus/gamepad-kumanda">GitHub</a><a href="https://github.com/AcarPlus/gamepad-kumanda/releases"><span data-tr>Sürümler</span><span data-en>Releases</span></a><a href="https://github.com/AcarPlus/gamepad-kumanda/issues"><span data-tr>Sorun bildir</span><span data-en>Issues</span></a></nav>
+  </div>
+</footer>
+<script src="aile.js"></script>
+<script>
+  // Hero: Xbox / DualSense switch flips the screenshot and the combo keys.
+  (function () {
+    var shots = document.getElementById('shots'), x = document.getElementById('dzX'), p = document.getElementById('dzP');
+    function set(ps) {
+      shots.classList.toggle('ps', ps);
+      x.setAttribute('aria-pressed', String(!ps)); p.setAttribute('aria-pressed', String(ps));
+      document.querySelectorAll('.combo kbd').forEach(function (k) { k.textContent = k.dataset.k.split('|')[ps ? 1 : 0]; });
+    }
+    x.addEventListener('click', function () { set(false); });
+    p.addEventListener('click', function () { set(true); });
+  })();
+</script>
+</body>
+</html>

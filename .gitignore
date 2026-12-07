@@ -1,0 +1,11 @@
+bin/
+obj/
+.test-surum/
+.wt/
+.yedek/
+*.user
+.vs/
+*.jpeg
+*.webp
+/*.jpg
+/*.png
