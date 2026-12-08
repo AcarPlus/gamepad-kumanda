@@ -41,7 +41,7 @@ public sealed class OsdWindow : Window
         _card = new Border
         {
             Child = row, Padding = new Thickness(12, 12, 22, 12), CornerRadius = new CornerRadius(33), Margin = new Thickness(24),
-            Background = new SolidColorBrush(Color.FromArgb(0xF5, 0x1B, 0x21, 0x29)),
+            Background = new SolidColorBrush(Color.FromArgb(0xF2, 0x10, 0x16, 0x2E)),
             BorderBrush = (Brush)Application.Current.Resources["LineBrush"], BorderThickness = new Thickness(1),
             Effect = new DropShadowEffect { BlurRadius = 30, ShadowDepth = 8, Direction = 270, Opacity = 0.45, Color = Colors.Black },
             RenderTransform = _move, Opacity = 0,

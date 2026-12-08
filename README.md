@@ -1,4 +1,6 @@
-# Gamepad Kumanda
+# Navi
+
+*Formerly Gamepad Kumanda · eski adı Gamepad Kumanda*
 
 Use your gamepad as a remote for Windows: move the mouse, scroll, click, change the volume
 and control media from the couch or bed. A small tray app (WPF, .NET 10).

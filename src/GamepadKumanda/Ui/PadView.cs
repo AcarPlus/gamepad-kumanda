@@ -18,8 +18,8 @@ public sealed class PadView : Canvas
 {
     // Yüz tuşu simge rengi (PadGlyph de kullanır): sade gri, basılınca beyaz
     public static readonly Color Cross = Color.FromRgb(0x5E, 0x6C, 0x7A);
-    private static readonly Color Hot = Color.FromRgb(0x0F, 0xAF, 0xD8);
-    private static readonly Color ComboHot = Color.FromRgb(0xFF, 0x5C, 0x93);
+    private static readonly Color Hot = Color.FromRgb(0x8F, 0x7B, 0xFF);
+    private static readonly Color ComboHot = Color.FromRgb(0xFF, 0x7F, 0xB6);
     private static readonly Color Ink = Color.FromRgb(0x7A, 0x88, 0x96);
     private static readonly Brush KeyFill = new LinearGradientBrush(Color.FromRgb(0xFF, 0xFF, 0xFF), Color.FromRgb(0xF1, 0xF4, 0xF8), 90);
     private static readonly Brush KeyStroke = new SolidColorBrush(Color.FromRgb(0xC6, 0xD0, 0xDA));

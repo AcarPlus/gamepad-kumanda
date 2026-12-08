@@ -10,8 +10,8 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RootNamespace>GamepadKumanda</RootNamespace>
     <AssemblyName>GamepadKumanda</AssemblyName>
-    <Product>Gamepad Kumanda</Product>
-    <Version>0.9.2</Version>
+    <Product>Navi</Product>
+    <Version>0.10.0</Version>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
@@ -21,6 +21,7 @@
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />
     <Resource Include="Assets\app.ico" />
+    <Resource Include="Assets\logo.png" />
     <None Include="..\..\tools\kumanda-yenile-gorev.cmd;..\..\tools\kumanda-yenile-gorev.ps1" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" Link="%(Filename)%(Extension)" />
     <InternalsVisibleTo Include="GamepadKumanda.Tests" />
   </ItemGroup>

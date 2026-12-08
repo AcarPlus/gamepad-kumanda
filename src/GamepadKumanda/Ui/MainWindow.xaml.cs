@@ -184,7 +184,7 @@ public partial class MainWindow : Window
     private void RestartTask_Click(object sender, RoutedEventArgs e)
     {
         var cmd = System.IO.Path.Combine(AppContext.BaseDirectory, "kumanda-yenile-gorev.cmd");
-        if (!System.IO.File.Exists(cmd)) { MessageBox.Show(this, "kumanda-yenile-gorev.cmd bulunamadı.", "Gamepad Kumanda", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
+        if (!System.IO.File.Exists(cmd)) { MessageBox.Show(this, "kumanda-yenile-gorev.cmd bulunamadı.", "Navi", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
         try
         {
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(cmd) { UseShellExecute = true, Verb = "runas" })?.WaitForExit(30000);

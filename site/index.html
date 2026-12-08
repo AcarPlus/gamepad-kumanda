@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gamepad Kumanda · Kumandayla bilgisayarı yönet</title>
-<meta name="description" content="Gamepad Kumanda: kumandanı Windows için uzaktan kumandaya çevirir. Koltuktan ya da yataktan fare, kaydırma, tıklama, ses ve medya. Ücretsiz, açık kaynak.">
-<meta property="og:title" content="Gamepad Kumanda">
+<title>Navi · Kumandayla bilgisayarı yönet</title>
+<meta name="description" content="Navi: kumandanı Windows için uzaktan kumandaya çevirir. Koltuktan ya da yataktan fare, kaydırma, tıklama, ses ve medya. Ücretsiz, açık kaynak.">
+<meta property="og:title" content="Navi">
 <meta property="og:description" content="Turn your gamepad into a remote for Windows: mouse, scrolling, clicks, volume and media from the couch. Free and open source.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://acarplus.github.io/gamepad-kumanda/">
-<meta name="theme-color" content="#07090d">
+<meta name="theme-color" content="#0b1020">
 <meta property="og:image" content="https://acarplus.github.io/gamepad-kumanda/xbox.png">
 <link rel="icon" type="image/png" href="logo.png">
 <link rel="apple-touch-icon" href="logo.png">
@@ -19,8 +19,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="aile.css">
 <style>
-  :root { --a: #5fddf5; --a2: #4b86ff; --a-rgb: 95, 221, 245; --a2-rgb: 75, 134, 255; --a-fg: #06223a; }
-  @media (prefers-color-scheme: light) { :root { --ink: #0a7fb0; --ink2: #2f5fd6; } }
+  :root { --a: #5ef2b0; --a2: #8f7bff; --a-rgb: 94, 242, 176; --a2-rgb: 143, 123, 255; --a-fg: #0b1020; }
+  @media (prefers-color-scheme: light) { :root { --ink: #0e8f6a; --ink2: #6a4fe0; } }
 
   /* hero: real screenshot of the app; the layout switch flips Xbox / DualSense */
   .shot { display: block; width: 100%; height: auto; }
@@ -42,11 +42,11 @@
   @media (max-width: 860px) { .gallery { grid-template-columns: minmax(0, 1fr); } .f-mode, .f-game { display: none; } }
 </style>
 </head>
-<body data-app="gamepad-kumanda" data-repo="AcarPlus/gamepad-kumanda" data-title-tr="Gamepad Kumanda · Kumandayla bilgisayarı yönet" data-title-en="Gamepad Kumanda · Run your PC with a gamepad">
+<body data-app="gamepad-kumanda" data-repo="AcarPlus/gamepad-kumanda" data-title-tr="Navi · Kumandayla bilgisayarı yönet" data-title-en="Navi · Run your PC with a gamepad">
 <div class="backdrop" aria-hidden="true"><div class="aurora a1"></div><div class="aurora a2"></div></div>
 <header class="nav">
   <div class="wrap">
-    <a class="brand" href="#"><img class="logo" src="logo.png" alt="" width="34" height="34">Gamepad Kumanda</a>
+    <a class="brand" href="#"><img class="logo" src="logo.png" alt="" width="34" height="34">Navi</a>
     <nav class="links" aria-label="Bölümler">
       <a href="#ozellikler"><span data-tr>Özellikler</span><span data-en>Features</span></a>
       <a href="#kurulum"><span data-tr>Başlarken</span><span data-en>Get started</span></a>
@@ -62,7 +62,7 @@
 <section class="hero" style="padding-top:64px">
   <div class="wrap">
     <div class="rv">
-      <a class="pill" href="https://github.com/AcarPlus/gamepad-kumanda/releases/latest"><b data-ver>v0.9.0</b><span data-tr>İlk açık sürüm yayında</span><span data-en>First public release is out</span></a>
+      <a class="pill" href="https://github.com/AcarPlus/gamepad-kumanda/releases/latest"><b data-ver>v0.9.0</b><span data-tr>Yeni adı Navi, yeni yüzü Aurora</span><span data-en>New name Navi, new Aurora look</span></a>
       <h1><span data-tr>Kumandan artık <span class="grad">bilgisayarın kumandası.</span></span><span data-en>Your gamepad, <span class="grad">now a remote for your PC.</span></span></h1>
       <p class="lead" data-tr>Koltuktan ya da yataktan fareyi oynat, sayfayı kaydır, tıkla, sesi ve müziği yönet. Dört tuşa birlikte basana kadar kumanda yalnız oyunundur; bastığında oyunun ortasında bile sesi kısabilirsin.</p>
       <p class="lead" data-en>Move the mouse, scroll, click and control volume and media from the couch or bed. Until you press four buttons together the gamepad belongs to your game; press them and you can turn the volume down even mid-game.</p>
@@ -85,12 +85,12 @@
       <div class="float f-mode" aria-hidden="true"><span class="dot"><svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="10" rx="5"/><path d="M7 10.5v3M5.5 12h3"/></svg></span><span><b data-tr>Komut modu açık</b><b data-en>Command mode on</b><small data-tr>kapatmak için birleşime kısa bas</small><small data-en>tap the combo again to turn off</small></span></div>
       <div class="float f-game" aria-hidden="true"><span class="dot"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></span><span><b data-tr>Oyunda da çalışır</b><b data-en>Works in games too</b><small data-tr>sesi kıs, oyuna dön</small><small data-en>turn it down, back to the game</small></span></div>
       <div class="win">
-        <div class="win-bar"><i></i><i></i><i></i><span>Gamepad Kumanda</span>
+        <div class="win-bar"><i></i><i></i><i></i><span>Navi</span>
           <span class="seg" role="group" aria-label="Kumanda düzeni"><button type="button" id="dzX" aria-pressed="true">Xbox</button><button type="button" id="dzP" aria-pressed="false">DualSense</button></span>
         </div>
         <div class="shots" id="shots">
-          <img class="shot" src="xbox.png" width="1180" height="780" alt="Gamepad Kumanda, Kumanda sayfası (Xbox düzeni)">
-          <img class="shot" src="dualsense.png" width="1180" height="780" alt="Gamepad Kumanda, Kumanda sayfası (DualSense düzeni)" loading="lazy">
+          <img class="shot" src="xbox.png" width="1180" height="780" alt="Navi, Kumanda sayfası (Xbox düzeni)">
+          <img class="shot" src="dualsense.png" width="1180" height="780" alt="Navi, Kumanda sayfası (DualSense düzeni)" loading="lazy">
         </div>
       </div>
     </div>
@@ -212,7 +212,7 @@
       <p class="sub" data-tr>Ücretsiz, tek dosya, açık kaynak, MIT lisanslı.</p>
       <p class="sub" data-en>Free, a single file, open source, MIT licensed.</p>
       <div class="btns">
-        <a class="btn primary" href="https://github.com/AcarPlus/gamepad-kumanda/releases/latest" data-asset="^GamepadKumanda\.exe$"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 20h14"/></svg><span data-tr>Gamepad Kumanda'yı indir</span><span data-en>Download Gamepad Kumanda</span></a>
+        <a class="btn primary" href="https://github.com/AcarPlus/gamepad-kumanda/releases/latest" data-asset="^GamepadKumanda\.exe$"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 20h14"/></svg><span data-tr>Navi'yı indir</span><span data-en>Download Navi</span></a>
         <a class="btn ghost" href="https://github.com/AcarPlus/gamepad-kumanda/issues"><span data-tr>Sorun bildir</span><span data-en>Report an issue</span></a>
       </div>
     </div>
@@ -227,10 +227,10 @@
 </main>
 <footer class="foot">
   <div class="wrap">
-    <a class="brand" href="#"><img class="logo" src="logo.png" alt="" width="28" height="28">Gamepad Kumanda</a>
+    <a class="brand" href="#"><img class="logo" src="logo.png" alt="" width="28" height="28">Navi</a>
     <div>
-      <p data-tr>Gamepad Kumanda açık kaynaktır (MIT). Microsoft ya da Sony ile bağlantılı değildir; Xbox, Microsoft Corporation'ın; DualSense ve PlayStation, Sony Interactive Entertainment'ın ticari markalarıdır.</p>
-      <p data-en>Gamepad Kumanda is open source (MIT). It is not affiliated with Microsoft or Sony; Xbox is a trademark of Microsoft Corporation, DualSense and PlayStation are trademarks of Sony Interactive Entertainment.</p>
+      <p data-tr>Navi açık kaynaktır (MIT). Microsoft ya da Sony ile bağlantılı değildir; Xbox, Microsoft Corporation'ın; DualSense ve PlayStation, Sony Interactive Entertainment'ın ticari markalarıdır.</p>
+      <p data-en>Navi is open source (MIT). It is not affiliated with Microsoft or Sony; Xbox is a trademark of Microsoft Corporation, DualSense and PlayStation are trademarks of Sony Interactive Entertainment.</p>
       <p>© <span id="yil">2026</span> AcarPlus</p>
     </div>
     <nav><a href="https://github.com/AcarPlus/gamepad-kumanda">GitHub</a><a href="https://github.com/AcarPlus/gamepad-kumanda/releases"><span data-tr>Sürümler</span><span data-en>Releases</span></a><a href="https://github.com/AcarPlus/gamepad-kumanda/issues"><span data-tr>Sorun bildir</span><span data-en>Issues</span></a></nav>

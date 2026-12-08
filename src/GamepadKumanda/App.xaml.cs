@@ -130,7 +130,7 @@ public partial class App : Application
         Log.Write($"Komut modu {(active ? "açık" : "kapalı")} ({reason}), öndeki: {Foreground.Describe()}");
         _window?.SetMode(active, Engine.Locked);
         if (_modeItem != null) _modeItem.Checked = Engine.Locked;
-        if (_tray != null) _tray.Text = active ? "Gamepad Kumanda — komut modu açık" : "Gamepad Kumanda — beklemede";
+        if (_tray != null) _tray.Text = active ? "Navi — komut modu açık" : "Navi — beklemede";
         string sub = reason switch
         {
             ModeReason.ComboHold => "Bırakınca kapanır",
@@ -223,7 +223,7 @@ public partial class App : Application
         menu.Items.Add(_modeItem);
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add("Çıkış", null, (_, _) => Quit());
-        _tray = new Forms.NotifyIcon { Icon = icon, Text = "Gamepad Kumanda — beklemede", Visible = true, ContextMenuStrip = menu };
+        _tray = new Forms.NotifyIcon { Icon = icon, Text = "Navi — beklemede", Visible = true, ContextMenuStrip = menu };
         _tray.MouseClick += (_, e) => { if (e.Button == Forms.MouseButtons.Left) ShowWindow(); };
     }
 

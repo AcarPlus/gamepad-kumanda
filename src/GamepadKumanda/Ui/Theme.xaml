@@ -1,45 +1,61 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- Porselen: kumandanın beyaz gövdesi + logosundaki buz mavisi. Yumuşak köşeler, hafif gölgeler. -->
-    <Color x:Key="C.Accent">#0FAFD8</Color>
-    <Color x:Key="C.Accent2">#4B86FF</Color>
+    <!-- Aurora: gece göğü zemin, kuzey ışığı vurgular (nane → turkuaz → mor → pembe). Yumuşak köşeler, cam kartlar. -->
+    <Color x:Key="C.Accent">#8F7BFF</Color>
+    <Color x:Key="C.Accent2">#3FD8E0</Color>
     <Color x:Key="C.Shadow">#000000</Color>
-    <SolidColorBrush x:Key="BgBrush" Color="#11151B" />
-    <SolidColorBrush x:Key="SideBrush" Color="#151A21" />
+    <SolidColorBrush x:Key="BgBrush" Color="#0B1020" />
+    <SolidColorBrush x:Key="SideBrush" Color="#B80E1428" />
     <LinearGradientBrush x:Key="CardBrush" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#1F262F" Offset="0" />
-        <GradientStop Color="#1A2028" Offset="1" />
+        <GradientStop Color="#E6171E3B" Offset="0" />
+        <GradientStop Color="#E6121832" Offset="1" />
     </LinearGradientBrush>
-    <SolidColorBrush x:Key="RaisedBrush" Color="#2B333E" />
-    <SolidColorBrush x:Key="TileBrush" Color="#232A33" />
-    <SolidColorBrush x:Key="TileHoverBrush" Color="#2C3540" />
-    <SolidColorBrush x:Key="LineBrush" Color="#29313B" />
-    <SolidColorBrush x:Key="LineStrongBrush" Color="#38424E" />
+    <SolidColorBrush x:Key="RaisedBrush" Color="#262F55" />
+    <SolidColorBrush x:Key="TileBrush" Color="#1B2347" />
+    <SolidColorBrush x:Key="TileHoverBrush" Color="#252F5A" />
+    <SolidColorBrush x:Key="LineBrush" Color="#232B4D" />
+    <SolidColorBrush x:Key="LineStrongBrush" Color="#323C68" />
     <LinearGradientBrush x:Key="CardEdgeBrush" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#333C48" Offset="0" />
-        <GradientStop Color="#232A33" Offset="1" />
+        <GradientStop Color="#343F70" Offset="0" />
+        <GradientStop Color="#1E2546" Offset="1" />
     </LinearGradientBrush>
-    <SolidColorBrush x:Key="TextBrush" Color="#E9EEF3" />
-    <SolidColorBrush x:Key="DimBrush" Color="#A3AFBC" />
-    <SolidColorBrush x:Key="FaintBrush" Color="#6E7B89" />
+    <SolidColorBrush x:Key="TextBrush" Color="#EEF2FF" />
+    <SolidColorBrush x:Key="DimBrush" Color="#A9B3D6" />
+    <SolidColorBrush x:Key="FaintBrush" Color="#6F7AA3" />
     <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource C.Accent}" />
-    <SolidColorBrush x:Key="AccentSoftBrush" Color="#300FAFD8" />
-    <SolidColorBrush x:Key="PinkBrush" Color="#FF5C93" />
-    <SolidColorBrush x:Key="OkBrush" Color="#1FC28A" />
-    <SolidColorBrush x:Key="WarnBrush" Color="#F2A01F" />
-    <SolidColorBrush x:Key="DangerBrush" Color="#EF4F6C" />
-    <SolidColorBrush x:Key="WarnSoftBrush" Color="#24F2A01F" />
-    <SolidColorBrush x:Key="TrackBrush" Color="#333C47" />
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#308F7BFF" />
+    <SolidColorBrush x:Key="PinkBrush" Color="#FF7FB6" />
+    <SolidColorBrush x:Key="OkBrush" Color="#3FE0A6" />
+    <SolidColorBrush x:Key="WarnBrush" Color="#FFC977" />
+    <SolidColorBrush x:Key="DangerBrush" Color="#FF6B81" />
+    <SolidColorBrush x:Key="WarnSoftBrush" Color="#24FFC977" />
+    <SolidColorBrush x:Key="TrackBrush" Color="#2A3358" />
+    <!-- Beyaz simge/yazı taşıyan geçişler biraz koyu tutulur (okunurluk) -->
     <LinearGradientBrush x:Key="AccentGradient" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#5FDDF5" Offset="0" />
-        <GradientStop Color="{StaticResource C.Accent}" Offset="0.55" />
-        <GradientStop Color="{StaticResource C.Accent2}" Offset="1" />
+        <GradientStop Color="#1DB896" Offset="0" />
+        <GradientStop Color="#3A9BE0" Offset="0.45" />
+        <GradientStop Color="#7A5CF5" Offset="0.85" />
+        <GradientStop Color="#B45FD6" Offset="1" />
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="AccentGradientH" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#2CC6E8" Offset="0" />
-        <GradientStop Color="{StaticResource C.Accent2}" Offset="1" />
+        <GradientStop Color="#22BE9C" Offset="0" />
+        <GradientStop Color="#4C8FEA" Offset="0.5" />
+        <GradientStop Color="#8A5CF5" Offset="1" />
     </LinearGradientBrush>
+    <!-- Pencerenin üst köşelerindeki kuzey ışığı parıltısı -->
+    <RadialGradientBrush x:Key="GlowMint">
+        <GradientStop Color="#2E5EF2B0" Offset="0" />
+        <GradientStop Color="#005EF2B0" Offset="1" />
+    </RadialGradientBrush>
+    <RadialGradientBrush x:Key="GlowPurple">
+        <GradientStop Color="#3A8F7BFF" Offset="0" />
+        <GradientStop Color="#008F7BFF" Offset="1" />
+    </RadialGradientBrush>
+    <RadialGradientBrush x:Key="GlowPink">
+        <GradientStop Color="#1AFF9FCB" Offset="0" />
+        <GradientStop Color="#00FF9FCB" Offset="1" />
+    </RadialGradientBrush>
     <LinearGradientBrush x:Key="HueBrush" StartPoint="0,0" EndPoint="1,0">
         <GradientStop Color="#FF0000" Offset="0" />
         <GradientStop Color="#FFFF00" Offset="0.1667" />
@@ -131,7 +147,7 @@
                                 <Condition Property="IsMouseOver" Value="True" />
                                 <Condition Property="Tag" Value="close" />
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="b" Property="Background" Value="#FF5F72" />
+                            <Setter TargetName="b" Property="Background" Value="#FF6B81" />
                             <Setter Property="Foreground" Value="White" />
                         </MultiTrigger>
                     </ControlTemplate.Triggers>
@@ -384,7 +400,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Thumb">
                     <Grid Width="24" Height="24" Background="Transparent">
-                        <Ellipse x:Name="glow" Fill="#330FAFD8" Width="24" Height="24" Opacity="0" />
+                        <Ellipse x:Name="glow" Fill="#338F7BFF" Width="24" Height="24" Opacity="0" />
                         <Ellipse Fill="White" Width="18" Height="18" Stroke="{StaticResource AccentBrush}" StrokeThickness="2.5" Effect="{StaticResource LiftShadow}" />
                     </Grid>
                     <ControlTemplate.Triggers>
@@ -594,9 +610,9 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Thumb">
-                    <Border x:Name="b" CornerRadius="3" Background="#3A4450" />
+                    <Border x:Name="b" CornerRadius="3" Background="#2E3760" />
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#4F5B69" /></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#414C80" /></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
