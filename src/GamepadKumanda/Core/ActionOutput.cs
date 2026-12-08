@@ -138,18 +138,38 @@ public static class DisplayMode
 public static class Autostart
 {
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string Name = "GamepadKumanda";
+    private const string Name = "Navi";
+    private const string LegacyName = "GamepadKumanda"; // 0.10.0 ve öncesi
+
+    public static string InstalledExe => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Navi", "Navi.exe");
+
+    // Test/geliştirme kopyası açılışa kendini yazmasın: kurulu sürüm varsa her zaman o başlatılır
+    private static string Target => File.Exists(InstalledExe) ? InstalledExe : Environment.ProcessPath ?? InstalledExe;
+
+    /// <summary>Eski adla ("GamepadKumanda") açılışa yazılmışsa kaydı Navi adına ve kurulu yola taşır.</summary>
+    public static void MigrateLegacy()
+    {
+        try
+        {
+            using var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(RunKey, writable: true);
+            if (k?.GetValue(LegacyName) == null) return;
+            k.DeleteValue(LegacyName, false);
+            k.SetValue(Name, $"\"{Target}\" --tray");
+            Log.Write("Açılış kaydı Navi adına taşındı");
+        }
+        catch (Exception ex) { Log.Write("Açılış kaydı taşınamadı: " + ex.Message); }
+    }
 
     public static bool IsEnabled()
     {
         using var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(RunKey);
-        return k?.GetValue(Name) is string s && s.Contains(Environment.ProcessPath ?? "\0", StringComparison.OrdinalIgnoreCase);
+        return k?.GetValue(Name) is string s && s.Contains(Target, StringComparison.OrdinalIgnoreCase);
     }
 
     public static void Set(bool on)
     {
         using var k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(RunKey);
-        if (on) k.SetValue(Name, $"\"{Environment.ProcessPath}\" --tray");
+        if (on) k.SetValue(Name, $"\"{Target}\" --tray");
         else k.DeleteValue(Name, false);
     }
 }

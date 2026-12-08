@@ -9,9 +9,11 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RootNamespace>GamepadKumanda</RootNamespace>
-    <AssemblyName>GamepadKumanda</AssemblyName>
+    <AssemblyName>Navi</AssemblyName>
+    <AssemblyTitle>Navi</AssemblyTitle>
+    <Company>AcarPlus</Company>
     <Product>Navi</Product>
-    <Version>0.10.0</Version>
+    <Version>0.10.1</Version>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
