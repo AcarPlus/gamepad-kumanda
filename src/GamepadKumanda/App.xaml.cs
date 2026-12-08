@@ -48,9 +48,17 @@ public partial class App : Application
         Engine.ModeChanged += (active, reason) => Dispatcher.BeginInvoke(() => OnModeChanged(active, reason));
         Pad = new PadService(Engine, () => Settings);
         Pad.ConnectionChanged += c => Dispatcher.BeginInvoke(() => OnConnection(c));
+        GamepadKumanda.Native.InputSender.Blocked += who => Dispatcher.BeginInvoke(() =>
+        {
+            Log.Write("Tuş/fare yönetici olarak çalışan programa ulaşmaz: " + who);
+            Osd("", "Bu program yönetici olarak çalışıyor", "Fare ve tuşlar ona ulaşmaz; ses, HDR, masaüstü ve görev görünümü çalışır");
+        });
 
         _osd = new OsdWindow();
         CreateTray();
+        // Önceki oturum çöktüyse kumanda gizli kalmış olabilir: bağlanınca yeniden gizlenir, ayar kapalıysa hemen görünür olsun
+        if (GameHider.Installed) GameHider.Disable();
+        AppDomain.CurrentDomain.ProcessExit += (_, _) => { if (Pad.Hidden) GameHider.Disable(); };
         Pad.Start();
         Log.Write("Başladı " + string.Join(' ', args));
 
@@ -131,10 +139,10 @@ public partial class App : Application
             ModeReason.Disconnected => "Gamepad bağlantısı koptu",
             _ => "",
         };
-        // Komut modu açık kaldıkça (oyunda da) ekranda küçük bir bildirim durur; kapanınca kısa bir "kapalı" notu çıkar
+        // Komut modu açılınca ve kapanınca kısa bildirim
         if (active)
         {
-            if (Settings.ShowOsd) try { _osd?.SetSticky("", reason == ModeReason.ComboHold ? "Komut modu (basılı)" : "Komut modu açık", sub); } catch (Exception ex) { Log.Write("OSD: " + ex.Message); }
+            Osd("", reason == ModeReason.ComboHold ? "Komut modu (basılı)" : "Komut modu açık", sub);   // kısa uyarı yeter, ekranda kalmasın
         }
         else
         {
@@ -143,8 +151,41 @@ public partial class App : Application
         }
     }
 
+    /// <summary>Kumanda bağlanınca (ayar açıksa) gerçek kumandayı gizler; ayar kapanınca gizlemeyi kaldırır.</summary>
+    public void UpdateHiding()
+    {
+        if (!GameHider.Installed) return;
+        bool want = Settings.HideFromGames, connected = Pad.Connected;
+        // Kopunca gizleme sürer: kumanda yeniden bağlanırken oyunlar gerçeğini yakalamasın
+        if (want && !connected) return;
+        Task.Run(() =>
+        {
+            lock (_hideGate)
+            try
+            {
+                if (want)
+                {
+                    var ids = GameHider.Enable();
+                    Pad.Hidden = ids is { Count: > 0 };
+                    if (ids is { Count: 0 }) Log.Write("Gizlenecek gerçek kumanda bulunamadı; oyunlar kumandayı doğrudan görüyor");
+                    if (Pad.Hidden && !GameHider.RestartOnce(ids!))
+                        Dispatcher.BeginInvoke(() => Osd("", "Kumandayı bir kez çıkarıp tak", "Önceden açık programlar (Stremio, Steam) kumandayı bırakmadı"));
+                }
+                else
+                {
+                    Pad.Hidden = false;
+                    Thread.Sleep(50);   // sanal kumanda çıkarılsın
+                    GameHider.Disable();
+                }
+            }
+            catch (Exception ex) { Log.Write("Gizleme: " + ex); }
+        });
+    }
+    private readonly object _hideGate = new();
+
     private void OnConnection(bool c)
     {
+        UpdateHiding();
         _window?.SetConnection(c);
         Osd("", c ? "Gamepad bağlandı" : "Gamepad bağlantısı koptu", c ? "Komut modu: " + ActionInfo.ComboText("+") : "");
     }
@@ -192,6 +233,7 @@ public partial class App : Application
     {
         Quitting = true;
         Engine.ForceOff(ModeReason.Manual);
+        if (Pad.Hidden) { Pad.Hidden = false; GameHider.Disable(); }
         if (_tray != null) { _tray.Visible = false; _tray.Dispose(); }
         if (_saveTimer?.IsEnabled == true) FlushSettings();
         Pad.Dispose();

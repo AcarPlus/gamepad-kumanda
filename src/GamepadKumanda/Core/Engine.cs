@@ -27,6 +27,7 @@ public sealed class Engine(AppSettings settings, IPadOutput output)
     private readonly IPadOutput _out = output;
 
     private PadButton _prev;
+    private PadButton _comboTainted;   // birleşim oluşurken basılı olan LB/RB: bırakılınca eylem çalışmaz
     private bool _comboDown, _comboUsed, _wasLockedAtComboStart;
     private double _comboStart;
     private bool _locked, _held;
@@ -62,6 +63,8 @@ public sealed class Engine(AppSettings settings, IPadOutput output)
             || StickMath.Magnitude(pad.RX, pad.RY, _s.Deadzone) > 0)
             _lastActivity = now;
 
+        _comboTainted &= ~down;
+        if ((pad.Buttons & Combo) == Combo) _comboTainted |= Combo;
         HandleCombo(pad, now);
 
         if (Active)
@@ -109,6 +112,16 @@ public sealed class Engine(AppSettings settings, IPadOutput output)
         foreach (var b in ActionInfo.BindableButtons)
         {
             var action = _s.ActionFor(b);
+            if (ActionInfo.FiresOnRelease(b))
+            {
+                // LB/RB birleşimin parçası: tek başına basılıp bırakılınca çalışır
+                if ((up & b) != 0 && (_comboTainted & b) == 0 && !_comboDown && action != PadAction.None)
+                {
+                    if (ActionInfo.Holds(action)) { _out.MouseButton(ToMouse(action), true); _out.MouseButton(ToMouse(action), false); }
+                    else _out.Perform(action);
+                }
+                continue;
+            }
             if ((down & b) != 0)
             {
                 if (action == PadAction.None) continue;
@@ -158,8 +171,10 @@ public sealed class Engine(AppSettings settings, IPadOutput output)
         {
             _sv += vy * _s.ScrollSpeed * dt;
             _sh += vx * _s.ScrollSpeed * dt;
-            int v = Math.Abs(_sv) >= 15 ? (int)Math.Truncate(_sv) : 0;
-            int h = Math.Abs(_sh) >= 15 ? (int)Math.Truncate(_sh) : 0;
+            // Her karede birikeni gönder (120'den küçük "hassas" tekerlek adımları): tarayıcı/Stremio akıcı kaydırır.
+            // Eskiden 15 birim beklenirdi; yavaş itişte olaylar seyrekleşip kaydırma kademeli görünüyordu.
+            int v = (int)Math.Truncate(_sv);
+            int h = (int)Math.Truncate(_sh);
             _sv -= v; _sh -= h;
             if (v != 0 || h != 0) _out.Scroll(v, h);
         }

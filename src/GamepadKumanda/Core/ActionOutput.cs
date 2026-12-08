@@ -31,8 +31,9 @@ public sealed class ActionOutput(Action<PadAction> appHandler) : IPadOutput
             case PadAction.ArrowLeft: InputSender.Chord(Vk.Left); break;
             case PadAction.ArrowRight: InputSender.Chord(Vk.Right); break;
             case PadAction.StartMenu: InputSender.Chord(Vk.LWin); break;
-            case PadAction.TaskView: InputSender.Chord(Vk.LWin, Vk.Tab); break;
-            case PadAction.ShowDesktop: InputSender.Chord(Vk.LWin, Vk.D); break;
+            // Kabuğa doğrudan sorulur: öndeki program yönetici olarak çalışsa da (oyun) Windows taklit tuşu engellese de çalışır
+            case PadAction.TaskView: if (!ShellActions.Run("WindowSwitcher")) InputSender.Chord(Vk.LWin, Vk.Tab); break;
+            case PadAction.ShowDesktop: if (!ShellActions.Run("ToggleDesktop")) InputSender.Chord(Vk.LWin, Vk.D); break;
             case PadAction.BrowserBack: InputSender.Chord(Vk.BrowserBack); break;
             case PadAction.BrowserForward: InputSender.Chord(Vk.BrowserForward); break;
             case PadAction.Fullscreen: InputSender.Chord(Vk.F11); break;
@@ -44,6 +45,33 @@ public sealed class ActionOutput(Action<PadAction> appHandler) : IPadOutput
             case PadAction.DisplayToggle or PadAction.HdrToggle:
                 appHandler(a); break;
         }
+    }
+}
+
+/// <summary>Explorer'a COM ile komut (Shell.Application): masaüstünü göster, görev görünümü. Taklit tuş gerektirmez.</summary>
+public static class ShellActions
+{
+    public static bool Run(string method)
+    {
+        bool ok = false;
+        var t = new Thread(() =>
+        {
+            object? shell = null;
+            try
+            {
+                var type = Type.GetTypeFromProgID("Shell.Application");
+                if (type == null) return;
+                shell = Activator.CreateInstance(type);
+                type.InvokeMember(method, System.Reflection.BindingFlags.InvokeMethod, null, shell, null);
+                ok = true;
+            }
+            catch (Exception ex) { Log.Write($"Kabuk ({method}): {ex.Message}"); }
+            finally { if (shell != null) try { Marshal.ReleaseComObject(shell); } catch { } }
+        });
+        t.SetApartmentState(ApartmentState.STA);
+        t.IsBackground = true;
+        t.Start();
+        return t.Join(2000) && ok;
     }
 }
 

@@ -106,10 +106,16 @@ public static class ActionInfo
 
     public static string LayoutName(PadLayout l) => l == PadLayout.DualSense ? "DualSense (PS5)" : "Xbox";
 
-    /// <summary>Komut modunda atanabilen tuşlar (birleşim tuşları LB/RB/L3/R3 hariç).</summary>
+    /// <summary>
+    /// Komut modunda atanabilen tuşlar. LB/RB birleşimin de parçası: bırakılınca çalışır, birleşime karıştıysa çalışmaz (L3/R3 atanamaz).
+    /// </summary>
     public static readonly PadButton[] BindableButtons =
     [
         PadButton.DpadUp, PadButton.DpadDown, PadButton.DpadLeft, PadButton.DpadRight,
         PadButton.A, PadButton.B, PadButton.X, PadButton.Y, PadButton.Start, PadButton.Back,
+        PadButton.LB, PadButton.RB,
     ];
+
+    /// <summary>Birleşimin parçası olan atanabilir tuşlar (bırakılınca çalışır).</summary>
+    public static bool FiresOnRelease(PadButton b) => b is PadButton.LB or PadButton.RB;
 }

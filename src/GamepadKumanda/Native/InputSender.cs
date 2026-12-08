@@ -27,8 +27,19 @@ internal static partial class InputSender
 
     private static long _lastBlockedLog;
 
+    /// <summary>Öndeki program yönetici olarak çalıştığı için tuş/fare ulaşmadığında (uygulama ekranda uyarı gösterir).</summary>
+    public static event Action<string>? Blocked;
+    private static long _lastBlockedWarn = -100_000, _lastElevCheck = -100_000;
+
     private static void Send(params INPUT[] inputs)
     {
+        // Yönetici olarak çalışan pencereye Windows taklit tuş/fareyi sessizce ulaştırmaz (SendInput yine de başarılı döner)
+        long t = Environment.TickCount64;
+        if (t - _lastBlockedWarn > 30_000 && t - _lastElevCheck > 1000 && (_lastElevCheck = t) > 0 && Core.Foreground.IsElevated() is true)
+        {
+            _lastBlockedWarn = Environment.TickCount64;
+            Blocked?.Invoke(Core.Foreground.Describe());
+        }
         if (SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<INPUT>()) != 0) return;
         // Öndeki program yönetici olarak çalışıyorsa Windows taklit tuş/fareyi engeller; dakikada bir günlüğe yaz
         long now = Environment.TickCount64;

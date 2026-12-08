@@ -29,3 +29,15 @@ internal static partial class XInput
     [LibraryImport("xinput1_4.dll", EntryPoint = "XInputGetState")]
     internal static partial int GetState(int userIndex, out State state);
 }
+
+internal static partial class XInputVibration
+{
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    private struct Vibration { public ushort Left, Right; }
+
+    [System.Runtime.InteropServices.LibraryImport("xinput1_4.dll", EntryPoint = "XInputSetState")]
+    private static partial int SetState(int userIndex, in Vibration v);
+
+    /// <summary>Titreşim (0..255 → 0..65535).</summary>
+    internal static void Set(int slot, byte large, byte small) => SetState(slot, new Vibration { Left = (ushort)(large * 257), Right = (ushort)(small * 257) });
+}

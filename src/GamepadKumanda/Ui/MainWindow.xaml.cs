@@ -174,9 +174,31 @@ public partial class MainWindow : Window
         SpeedSlider.Value = s.PointerSpeed; CurveSlider.Value = s.PointerCurve; DeadSlider.Value = s.Deadzone; ScrollSlider.Value = s.ScrollSpeed;
         AutoStart.IsChecked = Autostart.IsEnabled();
         TapToggle.IsChecked = s.TapToggles;
+        HideGames.IsChecked = s.HideFromGames;
+        UpdateHideText();
         Osd.IsChecked = s.ShowOsd;
         IdleOff.Value = s.IdleOffMinutes; IdleOffText.Text = IdleText(s.IdleOffMinutes);
         _loading = false;
+    }
+
+    private void RestartTask_Click(object sender, RoutedEventArgs e)
+    {
+        var cmd = System.IO.Path.Combine(AppContext.BaseDirectory, "kumanda-yenile-gorev.cmd");
+        if (!System.IO.File.Exists(cmd)) { MessageBox.Show(this, "kumanda-yenile-gorev.cmd bulunamadı.", "Gamepad Kumanda", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(cmd) { UseShellExecute = true, Verb = "runas" })?.WaitForExit(30000);
+            UpdateHideText();
+        }
+        catch { /* kullanıcı UAC'yi iptal etti */ }
+    }
+
+    private void UpdateHideText()
+    {
+        RestartTaskButton.Visibility = GameHider.Installed && !GameHider.RestartTaskInstalled ? Visibility.Visible : Visibility.Collapsed;
+        HideGamesText.Text = !GameHider.Installed
+            ? "Bunun için HidHide ve ViGEmBus sürücüleri kurulu olmalı (ücretsiz, Nefarius)."
+            : "Gerçek kumanda gizlenir, oyunlar onun yerine sanal bir Xbox kumandası görür. Komut modu kapalıyken her şey aynen geçer, açıkken oyuna hiçbir tuş gitmez. Uygulama kapanınca kumanda yeniden görünür.";
     }
 
     private static string IdleText(int m) => m == 0 ? "Hiç" : $"{m} dk";
@@ -203,7 +225,9 @@ public partial class MainWindow : Window
         {
             s.TapToggles = TapToggle.IsChecked == true;
             s.ShowOsd = Osd.IsChecked == true;
+            s.HideFromGames = HideGames.IsChecked == true;
         });
+        if (sender == HideGames) { _app.UpdateHiding(); UpdateHideText(); }
     }
 
     private void Defaults_Click(object sender, RoutedEventArgs e)
@@ -214,9 +238,10 @@ public partial class MainWindow : Window
             s.Bindings = AppSettings.DefaultBindings();
             s.LeftStick = d.LeftStick; s.RightStick = d.RightStick;
             s.PointerSpeed = d.PointerSpeed; s.PointerCurve = d.PointerCurve; s.Deadzone = d.Deadzone; s.ScrollSpeed = d.ScrollSpeed;
-            s.TapToggles = d.TapToggles; s.IdleOffMinutes = d.IdleOffMinutes; s.ShowOsd = d.ShowOsd;
+            s.TapToggles = d.TapToggles; s.IdleOffMinutes = d.IdleOffMinutes; s.ShowOsd = d.ShowOsd; s.HideFromGames = d.HideFromGames;
         });
         LoadFromSettings();
+        _app.UpdateHiding();
         ShowSelected();
     }
 

@@ -26,9 +26,12 @@ public sealed partial class AppSettings
     // Genel
     public bool ShowOsd { get; set; } = true;
 
+    /// <summary>Gerçek kumandayı oyunlardan gizle, oyunlara sanal kumanda ver (komut modunda oyun tuşları görmez).</summary>
+    public bool HideFromGames { get; set; } = true;
+
     /// <summary>Ayar dosyası sürümü (yeni varsayılanları eski dosyalara bir kez eklemek için).</summary>
     public int SettingsVersion { get; set; }
-    public const int CurrentVersion = 10;
+    public const int CurrentVersion = 11;
 
     public static Dictionary<PadButton, PadAction> DefaultBindings() => new()
     {
@@ -42,6 +45,8 @@ public sealed partial class AppSettings
         [PadButton.Y] = PadAction.None,
         [PadButton.Start] = PadAction.DisplayToggle,
         [PadButton.Back] = PadAction.CloseWindow,
+        [PadButton.LB] = PadAction.None,
+        [PadButton.RB] = PadAction.TouchKeyboard,
     };
 
     public PadAction ActionFor(PadButton b) => Bindings.TryGetValue(b, out var a) ? a : PadAction.None;
@@ -96,6 +101,8 @@ public sealed partial class AppSettings
         if (!Enum.IsDefined(PadLayout)) PadLayout = PadLayout.Xbox;
         Bindings ??= DefaultBindings();
         foreach (var kv in DefaultBindings()) Bindings.TryAdd(kv.Key, PadAction.None);
+        // v11: R1 / RB ekran klavyesini açar
+        if (SettingsVersion < 11 && ActionFor(PadButton.RB) == PadAction.None) Bindings[PadButton.RB] = PadAction.TouchKeyboard;
         if (SettingsVersion < 2)
         {
             // v2: Alt+F4 ve ekran modu kısayolları boş tuşlara eklenir

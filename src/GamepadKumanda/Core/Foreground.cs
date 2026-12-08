@@ -34,6 +34,15 @@ public static class Foreground
         catch { return "?"; }
     }
 
+    /// <summary>Öndeki pencere yönetici olarak mı çalışıyor (bu uygulama değilse).</summary>
+    public static bool? IsElevated()
+    {
+        var hwnd = GetForegroundWindow();
+        if (hwnd == 0) return null;
+        GetWindowThreadProcessId(hwnd, out uint pid);
+        return pid == Environment.ProcessId ? false : Elevated(pid);
+    }
+
     private static bool? Elevated(uint pid)
     {
         nint p = OpenProcess(0x1000 /* QUERY_LIMITED_INFORMATION */, false, pid);

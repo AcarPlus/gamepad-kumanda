@@ -34,6 +34,15 @@ public static class PadGlyph
             };
             return box;
         }
+        if (b is PadButton.LB or PadButton.RB)
+        {
+            box.Child = new TextBlock
+            {
+                Text = ActionInfo.ButtonName(b), FontSize = 10.5 * k, FontWeight = FontWeights.SemiBold,
+                Foreground = Ink, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+            };
+            return box;
+        }
         string glyph = b switch
         {
             PadButton.DpadUp => "", PadButton.DpadDown => "", PadButton.DpadLeft => "", PadButton.DpadRight => "",

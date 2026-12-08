@@ -164,6 +164,12 @@
                                 <StackPanel>
                                     <TextBlock Style="{StaticResource SectionTitle}" Text="Komut modu" />
                                     <CheckBox x:Name="TapToggle" Style="{StaticResource Switch}" Content="Birleşime kısa basış modu kilitli açar / kapatır (basılı tutunca yalnız tutarken açık)" Click="General_Changed" Margin="0,0,0,16" />
+                                    <CheckBox x:Name="HideGames" Style="{StaticResource Switch}" Content="Komut modundayken oyunlar ve diğer programlar kumandayı görmesin" Click="General_Changed" Margin="0,0,0,4" />
+                                    <TextBlock x:Name="HideGamesText" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                                    <Button x:Name="RestartTaskButton" Style="{StaticResource PillButton}" HorizontalAlignment="Left" Margin="0,0,0,16" Click="RestartTask_Click"
+                                            ToolTip="Steam, Stremio gibi önceden açık programların da kumandayı bırakması için gizleme açılınca kumandayı bir kez yeniden başlatan görevi kurar (bir kez UAC onayı ister)">
+                                        <TextBlock Text="Kumanda yenileme görevini kur" />
+                                    </Button>
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="290" />
@@ -196,7 +202,7 @@
                                         </Border>
                                     </Grid>
                                     <CheckBox x:Name="AutoStart" Style="{StaticResource Switch}" Content="Windows açılınca başlat (tepside sessizce)" Click="General_Changed" Margin="0,0,0,16" />
-                                    <CheckBox x:Name="Osd" Style="{StaticResource Switch}" Content="Ekranda bildirim göster (komut modu açıkken hep görünür)" Click="General_Changed" Margin="0,0,0,18" />
+                                    <CheckBox x:Name="Osd" Style="{StaticResource Switch}" Content="Ekranda kısa bildirim göster (komut modu açılınca / kapanınca)" Click="General_Changed" Margin="0,0,0,18" />
                                     <StackPanel Orientation="Horizontal">
                                         <Button Style="{StaticResource PillButton}" Click="Defaults_Click">
                                             <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE777;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,8,0" /><TextBlock Text="Varsayılanlara dön" /></StackPanel>
