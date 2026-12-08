@@ -36,9 +36,13 @@
   .combo kbd { font: 600 13px/1 var(--display); padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--card); color: var(--fg); box-shadow: inset 0 -2px 0 rgba(255, 255, 255, .04); }
   .combo span { align-self: center; color: var(--faint); }
   .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
-  .gallery .card { padding: 0; }
+  .gallery .card { padding: 0; margin: 0; }
   .gallery img { display: block; width: 100%; height: auto; }
   .gallery figcaption { padding: 14px 18px; color: var(--muted); font-size: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chips span { font-size: 13px; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--muted); background: var(--card); }
+  .chips span.on { color: var(--fg); border-color: rgba(var(--a-rgb), .45); background: rgba(var(--a-rgb), .1); }
+  .btn.primary { box-shadow: 0 12px 32px -14px rgba(var(--a2-rgb), .75), inset 0 1px 0 rgba(255, 255, 255, .4); }
   @media (max-width: 860px) { .gallery { grid-template-columns: minmax(0, 1fr); } .f-mode, .f-game { display: none; } }
 </style>
 </head>
@@ -133,7 +137,7 @@
         <p data-tr>Sesi aç / kıs (basılı tutunca sürer), sessiz, oynat / duraklat, sonraki ve önceki parça.</p>
         <p data-en>Volume up / down (repeats while held), mute, play / pause, next and previous track.</p>
       </div>
-      <div class="card w2 rv">
+      <div class="card rv">
         <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
         <h3 data-tr>Her tuşa istediğin iş</h3><h3 data-en>Any action on any button</h3>
         <p data-tr>Çizimdeki tuşa tıkla, listeden seç: tıklamalar, ok tuşları, Enter, Esc, ekran klavyesi, Başlat menüsü, görev görünümü, tarayıcıda geri / ileri, masaüstü, tam ekran, Alt+F4 ve tek tuşla "yalnız bilgisayar ⇄ genişlet" ekran modu.</p>
