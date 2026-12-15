@@ -41,12 +41,55 @@ public static class GameHider
         bool fresh = false;
         lock (Gate) foreach (var id in ids) fresh |= Restarted.Add(id);
         if (!fresh) return true;
-        if (RunSchtasks(["/run", "/tn", RestartTask])) { Log.Write("Kumanda yeniden başlatıldı (önceden açık programlar da artık göremesin)"); return true; }
+        // Yeniden başlatma, aygıtı tutan her program bırakmayı kabul ederse olur. Bu PC'de Explorer, XboxService ve
+        // GameInputRedistService (ve XInput ile okuyan Navi'nin kendisi) her seferinde reddediyor (Kernel-PnP olay 225);
+        // her ret aygıta DN_NEED_RESTART koyar. Bayrak varsa denemek boşuna, yalnız aygıtı tutanlara bir bırakma isteği daha gider.
+        if (ids.Where(IsXInputInterface).Any(Native.DeviceTree.NeedsRestart))
+        {
+            Log.Write("Kumanda yeniden başlatılmadı: önceki deneme reddedilmiş, aygıt çıkar-tak bekliyor (önceden açık programlar için kumandayı çıkar-tak)");
+            return true;
+        }
+        if (Foreground.SelfElevated)
+        {
+            // Görev de aynı pnputil işini yapar ve aynı nedenle reddedilir; ikinci kez denenmez
+            if (!RestartNow(ids)) Log.Write("Önceden açık programlar (Stremio, Steam) kumandayı görmeye devam edebilir: gerekirse kumandayı çıkar-tak");
+            return true;
+        }
+        // schtasks yalnız görevin başladığını söyler; pnputil'in sonucu görevin içinde kalır
+        if (RunSchtasks(["/run", "/tn", RestartTask])) { Log.Write("Kumanda yenileme görevi çalıştırıldı (önceden açık programlar da artık göremesin)"); return true; }
         Log.Write("Kumanda yenileme görevi kurulu değil: önceden açık programlar kumandayı çıkar-tak yapılana kadar görebilir");
         return false;
     }
 
-    private static bool RunSchtasks(string[] args)
+    /// <summary>
+    /// Kumandanın USB arabirimini hemen yeniden başlatır: açık bağlantılar kopar, programlar aygıtı yeniden açar
+    /// (gizliyse göremez). Yönetici yetkisi ister.
+    /// </summary>
+    public static bool RestartNow(IEnumerable<string> ids)
+    {
+        bool ok = false;
+        foreach (var id in ids)
+        {
+            if (!IsXInputInterface(id)) continue;
+            try
+            {
+                var psi = new ProcessStartInfo("pnputil.exe") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+                psi.ArgumentList.Add("/restart-device"); psi.ArgumentList.Add(id);
+                using var p = Process.Start(psi)!;
+                p.StandardOutput.ReadToEndAsync(); p.StandardError.ReadToEndAsync();
+                ok |= p.WaitForExit(15000) && p.ExitCode == 0;
+            }
+            catch (Exception ex) { Log.Write("Kumanda yeniden başlatılamadı: " + ex.Message); }
+        }
+        Log.Write(ok ? "Kumanda yeniden başlatıldı" : "Kumanda yeniden başlatılamadı: aygıtı tutan programlar bırakmadı (Olay Görüntüleyicisi › Sistem › Kernel-PnP 225)");
+        return ok;
+    }
+
+    /// <summary>XInput'un açtığı USB arabirimi (USB\...&amp;MI_..): yeniden başlatılan aygıt.</summary>
+    internal static bool IsXInputInterface(string id) =>
+        id.StartsWith(@"USB\", StringComparison.OrdinalIgnoreCase) && id.Contains("&MI_", StringComparison.OrdinalIgnoreCase);
+
+    internal static bool RunSchtasks(string[] args)
     {
         try
         {
@@ -59,6 +102,12 @@ public static class GameHider
         catch { return false; }
     }
 
+    internal static readonly string[] SystemUi =
+    [
+        Path.Combine(Environment.SystemDirectory, "consent.exe"),
+        Path.Combine(Environment.SystemDirectory, "LogonUI.exe"),
+    ];
+
     /// <summary>Gerçek kumandaları gizler, bu uygulamayı beyaz listeye ekler, gizlemeyi açar. Gizlenen aygıtları döndürür (hata: null).</summary>
     public static List<string>? Enable()
     {
@@ -69,6 +118,8 @@ public static class GameHider
             catch (Exception ex) { Log.Write("Kumanda aygıtları okunamadı: " + ex.Message); return null; }
             var args = new List<string>();
             if (Environment.ProcessPath is { } exe) { args.Add("--app-reg"); args.Add(exe); }
+            // UAC onayı ve kilit ekranı gerçek kumandayı görsün (Windows'un D-pad + A gezintisi); oyun etkilenmez
+            foreach (var ui in SystemUi) if (File.Exists(ui)) { args.Add("--app-reg"); args.Add(ui); }
             args.Add("--inv-off");
             foreach (var id in ids) { args.Add("--dev-hide"); args.Add(id); }
             args.Add("--cloak-on");

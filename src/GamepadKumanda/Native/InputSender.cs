@@ -35,7 +35,8 @@ internal static partial class InputSender
     {
         // Yönetici olarak çalışan pencereye Windows taklit tuş/fareyi sessizce ulaştırmaz (SendInput yine de başarılı döner)
         long t = Environment.TickCount64;
-        if (t - _lastBlockedWarn > 30_000 && t - _lastElevCheck > 1000 && (_lastElevCheck = t) > 0 && Core.Foreground.IsElevated() is true)
+        // Navi yönetici olarak çalışıyorsa (yönetici modu) engel yok
+        if (!Core.Foreground.SelfElevated && t - _lastBlockedWarn > 30_000 && t - _lastElevCheck > 1000 && (_lastElevCheck = t) > 0 && Core.Foreground.IsElevated() is true)
         {
             _lastBlockedWarn = Environment.TickCount64;
             Blocked?.Invoke(Core.Foreground.Describe());

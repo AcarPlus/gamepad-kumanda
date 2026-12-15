@@ -28,6 +28,31 @@ internal static partial class XInput
 
     [LibraryImport("xinput1_4.dll", EntryPoint = "XInputGetState")]
     internal static partial int GetState(int userIndex, out State state);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct CapabilitiesEx
+    {
+        public byte Type, SubType;
+        public ushort Flags;
+        public Gamepad Gamepad;
+        public ushort LeftMotor, RightMotor;
+        public ushort VendorId, ProductId, VersionNumber, Unknown1;
+        public uint Unknown2;
+    }
+
+    // Belgelenmemiş XInputGetCapabilitiesEx (sıra 108): yuvadaki kumandanın USB VID/PID'i
+    [DllImport("xinput1_4.dll", EntryPoint = "#108")]
+    private static extern int GetCapabilitiesEx(int one, int userIndex, int flags, out CapabilitiesEx caps);
+
+    /// <summary>
+    /// Yuvadaki kumanda 045E:028E (Xbox 360) mi: ViGEm sanal kumandaları (kendimizinki ve sızan hayaletler) böyle görünür.
+    /// Okunamazsa false.
+    /// </summary>
+    internal static bool LooksLikeXbox360(int userIndex)
+    {
+        try { return GetCapabilitiesEx(1, userIndex, 0, out var c) == ErrorSuccess && c.VendorId == 0x045E && c.ProductId == 0x028E; }
+        catch { return false; }
+    }
 }
 
 internal static partial class XInputVibration

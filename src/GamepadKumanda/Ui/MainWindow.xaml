@@ -207,6 +207,8 @@
                                         </Border>
                                     </Grid>
                                     <CheckBox x:Name="AutoStart" Style="{StaticResource Switch}" Content="Windows açılınca başlat (tepside sessizce)" Click="General_Changed" Margin="0,0,0,16" />
+                                    <CheckBox x:Name="AdminRun" Style="{StaticResource Switch}" Content="Yönetici programlarını da kontrol et (Görev Yöneticisi, bazı oyunlar)" Click="AdminRun_Click" Margin="0,0,0,4" />
+                                    <TextBlock x:Name="AdminRunText" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,16" />
                                     <CheckBox x:Name="Osd" Style="{StaticResource Switch}" Content="Ekranda kısa bildirim göster (komut modu açılınca / kapanınca)" Click="General_Changed" Margin="0,0,0,18" />
                                     <StackPanel Orientation="Horizontal">
                                         <Button Style="{StaticResource PillButton}" Click="Defaults_Click">

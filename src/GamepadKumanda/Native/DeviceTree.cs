@@ -27,6 +27,16 @@ internal static partial class DeviceTree
         return [.. new string(buf).Split('\0', StringSplitOptions.RemoveEmptyEntries)];
     }
 
+    [LibraryImport("cfgmgr32.dll", EntryPoint = "CM_Get_DevNode_Status")]
+    private static partial int GetStatus(out uint status, out uint problem, uint devInst, uint flags);
+
+    /// <summary>
+    /// Aygıtta DN_NEED_RESTART (0x100) var mı: önceki yeniden başlatma açık programlarca reddedilmiş, aygıt çıkar-tak ya da
+    /// sistem yeniden başlatılana dek pnputil yeniden başlatmayı kabul etmez.
+    /// </summary>
+    public static bool NeedsRestart(string instanceId) =>
+        Locate(out var dev, instanceId, 0) == 0 && GetStatus(out var st, out _, dev, 0) == 0 && (st & 0x100) != 0;
+
     /// <summary>Üst aygıtın kimliği; bulunamazsa null.</summary>
     public static unsafe string? Parent(string instanceId)
     {

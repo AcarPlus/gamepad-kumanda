@@ -173,6 +173,7 @@ public partial class MainWindow : Window
         ApplyLayoutTexts();
         SpeedSlider.Value = s.PointerSpeed; CurveSlider.Value = s.PointerCurve; DeadSlider.Value = s.Deadzone; ScrollSlider.Value = s.ScrollSpeed;
         AutoStart.IsChecked = Autostart.IsEnabled();
+        UpdateAdminRun();
         TapToggle.IsChecked = s.TapToggles;
         HideGames.IsChecked = s.HideFromGames;
         UpdateHideText();
@@ -191,6 +192,31 @@ public partial class MainWindow : Window
             UpdateHideText();
         }
         catch { /* kullanıcı UAC'yi iptal etti */ }
+    }
+
+    private void UpdateAdminRun()
+    {
+        bool installed = AdminMode.TaskInstalled;
+        AdminRun.IsChecked = installed;
+        AdminRun.IsEnabled = AdminMode.RunningInstalled || AdminMode.SelfElevated || installed;
+        AdminRunText.Text =
+            !AdminRun.IsEnabled ? "Yalnız kurulu sürümde (Başlat menüsündeki Navi) açılabilir."
+            : installed && AdminMode.SelfElevated ? "Açık: Navi yönetici olarak çalışıyor; fare ve tuşlar yönetici olarak açılan programlara da ulaşır."
+            : installed && !AdminMode.CopyCurrent ? "Açık ama yönetici kopyası eski, Navi şu an normal yetkiyle çalışıyor. Güncellemek için anahtarı kapatıp yeniden aç."
+            : installed ? "Açık: Navi bir sonraki açılışta yönetici olarak çalışır."
+            : "Windows, yönetici olarak açılan programlara normal programların fare ve tuşlarını iletmez. Açınca bir kez UAC onayı istenir; sonra Navi her açılışta sormadan yönetici olarak çalışır.";
+    }
+
+    private void AdminRun_Click(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        bool on = AdminRun.IsChecked == true;
+        string? err;
+        Cursor = System.Windows.Input.Cursors.Wait;
+        try { err = _app.SetAdminMode(on); }
+        finally { Cursor = null; }
+        if (err != null) MessageBox.Show(this, err, "Navi", MessageBoxButton.OK, MessageBoxImage.Warning);
+        if (!_app.Quitting) UpdateAdminRun();
     }
 
     private void UpdateHideText()

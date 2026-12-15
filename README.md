@@ -32,6 +32,9 @@ UI language: Turkish.
   HDR on / off, and switching the display between "PC screen only" and "extend". RB / R1 opens the touch
   keyboard by default (LB and RB act when released on their own, never while forming the combo).
   Show desktop and Task View also work over games that run as administrator.
+- **Administrator programs:** Windows blocks simulated mouse and keys for programs that run as administrator.
+  An optional switch (General tab) starts Navi as administrator through a scheduled task, after one UAC prompt.
+  It needs `Navi.exe` and `navi-yonetici-gorev.ps1` in `%LOCALAPPDATA%\Programs\Navi`.
 - **Xbox or DualSense layout:** the live drawing and the button names follow the layout you pick
   in Settings (Xbox is the default).
 - **Tray app:** starts with Windows if you want, shows a short on-screen notice when the mode changes,
@@ -75,6 +78,9 @@ bilgisayarı yönetir.
 - **Tuşlar:** çizimdeki tuşa tıkla, ne yapacağını seç (tıklama, ses, medya, ok tuşları, ekran klavyesi,
   Başlat menüsü, görev görünümü, Alt+F4, HDR, ekran modu ve dahası). RB / R1 varsayılan olarak ekran klavyesini
   açar. Masaüstü ve görev görünümü yönetici olarak çalışan oyunların üstünde de çalışır.
+- **Yönetici programları:** Windows, yönetici olarak açılan programlara taklit fare ve tuşları iletmez. Genel
+  sayfasındaki anahtar Navi'yi yönetici olarak başlatır; bir kez UAC onayı ister. `Navi.exe` ve
+  `navi-yonetici-gorev.ps1` dosyaları `%LOCALAPPDATA%\Programs\Navi` klasöründe olmalı.
 - **Xbox ya da DualSense düzeni:** çizim ve tuş adları Genel sayfasındaki seçime göre değişir.
 - **Kumandalar:** XInput okunur; Xbox kumandaları doğrudan çalışır. DualSense / DualShock için
   Steam Input ya da DS4Windows gibi bir araç gerekir.

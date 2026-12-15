@@ -11,6 +11,8 @@ public sealed class PadService : IDisposable
     private readonly Thread _thread;
     private volatile bool _stop;
     private int _slot = -1;
+    private double _nextSecureCheck;
+    private bool _secure, _passThrough;
 
     public PadSnapshot Latest { get; private set; }
     /// <summary>Oyunların gördüğü sanal kumanda (yalnız bu iş parçacığı kullanır).</summary>
@@ -59,11 +61,30 @@ public sealed class PadService : IDisposable
                 var g = st.Gamepad;
                 var snap = new PadSnapshot((PadButton)g.Buttons, g.LeftTrigger, g.RightTrigger, g.ThumbLX, g.ThumbLY, g.ThumbRX, g.ThumbRY);
                 Latest = snap;
-                try { _engine.Tick(snap, now); } catch (Exception ex) { Log.Write("Tick: " + ex.Message); }
+
+                // UAC onayı / kilit ekranı: Navi oraya fare/tuş gönderemez. Komut modu eylemleri durur, Windows gerçek kumandayı
+                // görür (consent.exe / LogonUI HidHide beyaz listesinde) ve D-pad + A ile gezilir; çıkınca komut modu kaldığı yerden devam eder.
+                if (now >= _nextSecureCheck)
+                {
+                    _nextSecureCheck = now + 250;
+                    bool secure = SecureDesktop.Active;
+                    if (secure != _secure)
+                    {
+                        _secure = secure;
+                        if (secure) _passThrough = true;
+                        Log.Write(secure ? "Korumalı masaüstü (UAC / kilit ekranı): komut modu durdu, Windows gerçek kumandayı görür" : "Korumalı masaüstü kapandı: tuşlar bırakılınca komut modu geri gelir");
+                    }
+                }
+                // Çıkınca tuşlar bırakılana kadar beklenir: UAC'yi onaylayan A, komut modunda tıklama olarak işlenmesin
+                if (_passThrough && !_secure && snap.Buttons == 0) _passThrough = false;
+
+                if (!_passThrough)
+                    try { _engine.Tick(snap, now); } catch (Exception ex) { Log.Write("Tick: " + ex.Message); }
 
                 // Gerçek kumanda gizliyken oyun sanal kumandayı görür: komut modu kapalıyken girdi aynen gider, açıkken hiçbir şey gitmez
                 if (hide && !Virtual.Plugged) Virtual.Plug(now);
-                if (Virtual.Plugged) Virtual.Submit(PadForward.For(snap, _engine.Active));
+                // Korumalı masaüstünde sanal kumanda nötr: Windows gerçek kumandayı görüyor, iki kez basılmış sayılmasın
+                if (Virtual.Plugged) Virtual.Submit(PadForward.For(snap, _engine.Active || _passThrough));
 
                 sleeper.Sleep(_engine.Active ? 8 : Virtual.Plugged ? 2 : 16);
             }
@@ -73,11 +94,24 @@ public sealed class PadService : IDisposable
 
     private void FindSlot()
     {
+        int slot = PickSlot(i => XInput.GetState(i, out _) == XInput.ErrorSuccess, XInput.LooksLikeXbox360, Virtual.Slot);
+        if (slot >= 0) { _slot = slot; SetConnected(true); }
+    }
+
+    /// <summary>
+    /// Okunacak gerçek kumandanın yuvası. Kendi sanal kumandamız atlanır; yuvası bilinmiyorsa (-1) ya da sızmış hayalet
+    /// sanal kumanda varsa onlar 045E:028E görünür, başka bir kumanda bağlıysa o seçilir (yoksa ilk 045E:028E: gerçek Xbox 360 kolu).
+    /// </summary>
+    internal static int PickSlot(Func<int, bool> connected, Func<int, bool> looksXbox360, int ownVirtualSlot)
+    {
+        int fallback = -1;
         for (int i = 0; i < 4; i++)
         {
-            if (i == Virtual.Slot) continue;   // kendi sanal kumandamızı okumayalım
-            if (XInput.GetState(i, out _) == XInput.ErrorSuccess) { _slot = i; SetConnected(true); return; }
+            if (i == ownVirtualSlot || !connected(i)) continue;
+            if (!looksXbox360(i)) return i;
+            if (fallback < 0) fallback = i;
         }
+        return fallback;
     }
 
     private void SetConnected(bool c)

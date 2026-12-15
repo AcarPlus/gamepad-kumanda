@@ -1,6 +1,8 @@
 using System.Windows;
 using System.Windows.Media;
+using System.Diagnostics;
 using GamepadKumanda.Core;
+using GamepadKumanda.Native;
 using GamepadKumanda.Ui;
 using Forms = System.Windows.Forms;
 
@@ -10,9 +12,12 @@ public partial class App : Application
 {
     private const string MutexName = "GamepadKumanda.TekKopya";
     private const string ShowEventName = "GamepadKumanda.Goster";
+    private const string CloseEventName = "GamepadKumanda.Kapat";
 
-    private Mutex? _mutex;
-    private EventWaitHandle? _showEvent;
+    private Microsoft.Win32.SafeHandles.SafeWaitHandle? _mutex;
+    private WaitHandle? _showEvent, _closeEvent;
+    private Thread? _eventThread;
+    private volatile bool _eventsStopping;
     private readonly object _settingsGate = new();
     private Forms.NotifyIcon? _tray;
     private Forms.ToolStripMenuItem? _modeItem;
@@ -30,16 +35,56 @@ public partial class App : Application
 
         if (args.Length >= 2 && args[0] == "--goruntu") { Snapshot(args[1], args.Length >= 3 ? int.Parse(args[2]) : 0, args.Length >= 4 ? int.Parse(args[3]) : 0, args.Length >= 5 ? args[4] : null); return; }
 
-        _mutex = new Mutex(true, MutexName, out bool first);
+        bool tray = args.Contains("--tray");
+        _mutex = SharedHandles.Mutex(MutexName, out bool first);
+        // Test kopyası "--devral" ile açılınca çalışan kopyadan (yönetici olsa da) kapanmasını ister
+        if (!first && args.Contains("--devral") && SharedHandles.Signal(CloseEventName))
+        {
+            for (int i = 0; i < 40 && !first; i++)
+            {
+                _mutex?.Dispose();
+                Thread.Sleep(250);
+                _mutex = SharedHandles.Mutex(MutexName, out first);
+            }
+        }
         if (!first)
         {
-            try { EventWaitHandle.OpenExisting(ShowEventName).Set(); } catch { }
+            SharedHandles.Signal(ShowEventName);
             Shutdown();
             return;
         }
+        // Yönetici modu: kurulu sürüm, Program Files'taki kopyayı görevle yönetici olarak başlatıp kapanır
+        if (AdminMode.ShouldHandOff())
+        {
+            _mutex?.Dispose(); _mutex = null;
+            if (AdminMode.StartElevated())
+            {
+                Log.Write("Yönetici kopyası başlatıldı (yönetici modu)");
+                if (!tray) AdminMode.ShowWhenReady(ShowEventName);
+                Shutdown();
+                return;
+            }
+            Log.Write("Yönetici kopyası başlatılamadı: normal yetkiyle devam");
+            _mutex = SharedHandles.Mutex(MutexName, out first);
+            if (!first) { SharedHandles.Signal(ShowEventName); Shutdown(); return; }
+        }
+        else if (!AdminMode.SelfElevated && AdminMode.RunningInstalled && File.Exists(AdminMode.Exe) && !AdminMode.CopyCurrent && AdminMode.TaskInstalled)
+            Log.Write("Yönetici modu açık ama Program Files kopyası eski: normal yetkiyle açıldı (Genel › Uygulama'dan yenile)");
         Autostart.MigrateLegacy();
-        _showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ShowEventName);
-        new Thread(() => { while (_showEvent.WaitOne()) Dispatcher.BeginInvoke(ShowWindow); }) { IsBackground = true }.Start();
+        _showEvent = SharedHandles.Event(ShowEventName);
+        _closeEvent = SharedHandles.Event(CloseEventName);
+        _eventThread = new Thread(() =>
+        {
+            var handles = new[] { _showEvent, _closeEvent };
+            while (true)
+            {
+                int i = WaitHandle.WaitAny(handles);
+                if (_eventsStopping) return;
+                if (i == 0) Dispatcher.BeginInvoke(ShowWindow);
+                else { Dispatcher.BeginInvoke(() => { Log.Write("Başka bir kopya devraldı"); Quit(); }); return; }
+            }
+        }) { IsBackground = true };
+        _eventThread.Start();
 
         DispatcherUnhandledException += (_, ex) => { Log.Write("UI hata: " + ex.Exception); ex.Handled = true; };
 
@@ -52,7 +97,7 @@ public partial class App : Application
         GamepadKumanda.Native.InputSender.Blocked += who => Dispatcher.BeginInvoke(() =>
         {
             Log.Write("Tuş/fare yönetici olarak çalışan programa ulaşmaz: " + who);
-            Osd("", "Bu program yönetici olarak çalışıyor", "Fare ve tuşlar ona ulaşmaz; ses, HDR, masaüstü ve görev görünümü çalışır");
+            Osd("", "Bu program yönetici olarak çalışıyor", "Fare ve tuşlar için Navi'de Genel › Uygulama › \"Yönetici programlarını da kontrol et\"i aç");
         });
 
         _osd = new OsdWindow();
@@ -232,6 +277,41 @@ public partial class App : Application
 
     public void Quit()
     {
+        Release();
+        Shutdown();
+    }
+
+    /// <summary>Yönetici modunu açar/kapatır ve gerekirse Navi'yi yeni yetkiyle yeniden başlatır. Hata metni döner (başarı: null).</summary>
+    public string? SetAdminMode(bool on)
+    {
+        if (on)
+        {
+            if (!AdminMode.Install()) return "Kurulamadı (UAC onayı verilmedi ya da betik hata verdi).";
+            Log.Write("Yönetici modu kuruldu");
+            if (AdminMode.SelfElevated || !AdminMode.RunningInstalled) return null;
+            RestartWith(() => { if (AdminMode.StartElevated()) AdminMode.ShowWhenReady(ShowEventName); else Log.Write("Yönetici kopyası başlatılamadı"); });
+            return null;
+        }
+        if (!AdminMode.Remove()) return "Kaldırılamadı (UAC onayı verilmedi ya da görev silinemedi).";
+        Log.Write("Yönetici modu kaldırıldı");
+        // Yönetici kopyası kapanır, kurulu sürüm kabuk üzerinden (normal yetkiyle) açılır
+        if (AdminMode.SelfElevated && File.Exists(Autostart.InstalledExe))
+            RestartWith(() => Process.Start(new ProcessStartInfo("explorer.exe", $"\"{Autostart.InstalledExe}\"") { UseShellExecute = false }));
+        return null;
+    }
+
+    private void RestartWith(Action start)
+    {
+        _window?.Hide();
+        Release();
+        start();
+        Shutdown();
+    }
+
+    /// <summary>Kumandayı, ışıkları ve tek kopya kilidini bırakır (yeni kopya hemen açılabilsin).</summary>
+    private void Release()
+    {
+        if (Quitting) return;
         Quitting = true;
         Engine.ForceOff(ModeReason.Manual);
         if (Pad.Hidden) { Pad.Hidden = false; GameHider.Disable(); }
@@ -239,12 +319,16 @@ public partial class App : Application
         if (_saveTimer?.IsEnabled == true) FlushSettings();
         Pad.Dispose();
         Log.Write("Kapandı");
-        Shutdown();
+        // Olay dinleyicisi durmadan tutamaklar kapanmaz: yoksa yeni kopyanın "göster" isteği bu kopyaya gider
+        _eventsStopping = true;
+        if (_eventThread?.IsAlive == true && SharedHandles.Signal(CloseEventName)) _eventThread.Join(1000);
+        _showEvent?.Dispose(); _closeEvent?.Dispose();
+        _mutex?.Dispose(); _mutex = null;
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
-        try { _mutex?.ReleaseMutex(); } catch { }
+        _mutex?.Dispose();
         base.OnExit(e);
     }
 

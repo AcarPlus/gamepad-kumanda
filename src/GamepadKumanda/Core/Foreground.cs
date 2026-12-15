@@ -43,6 +43,11 @@ public static class Foreground
         return pid == Environment.ProcessId ? false : Elevated(pid);
     }
 
+    private static bool? _self;
+
+    /// <summary>Bu uygulama yönetici olarak mı çalışıyor (öyleyse yönetici pencerelere de fare/tuş gönderebilir).</summary>
+    public static bool SelfElevated => _self ??= Elevated((uint)Environment.ProcessId) == true;
+
     private static bool? Elevated(uint pid)
     {
         nint p = OpenProcess(0x1000 /* QUERY_LIMITED_INFORMATION */, false, pid);

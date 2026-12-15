@@ -29,23 +29,45 @@ public sealed class VirtualPad : IDisposable
     {
         if (_pad != null) return true;
         if (now < _retryAt) return false;
+        if (_halfPlugged)
+        {
+            // Yarım kalan takmanın bağlantısı şimdi kapatılır: hedef bus'a düştüyse bus onu bu bağlantıyla birlikte kaldırır
+            _halfPlugged = false;
+            _client?.Dispose(); _client = null;
+            Log.Write($"Sanal kumanda: yarım kalan takmanın bağlantısı kapatıldı (bus'ta {VirtualPadsOnBus()} sanal kumanda)");
+        }
+        IXbox360Controller? pad = null;
         try
         {
             _client ??= new ViGEmClient();
-            var pad = _client.CreateXbox360Controller();
+            pad = _client.CreateXbox360Controller();
             pad.FeedbackReceived += (_, e) => Rumble?.Invoke(e.LargeMotor, e.SmallMotor);
             pad.AutoSubmitReport = false;
             pad.Connect();
             _pad = pad;
             _sentAny = false;
-            var idx = Task.Run(() => { try { return pad.UserIndex; } catch { return -1; } });
+            var connected = pad;
+            var idx = Task.Run(() => { try { return connected.UserIndex; } catch { return -1; } });
             Slot = idx.Wait(1500) ? idx.Result : -1;
             Status = "Sanal kumanda bağlı";
-            Log.Write($"Sanal kumanda takıldı (XInput yuvası {Slot})");
+            Log.Write($"Sanal kumanda takıldı (XInput yuvası {Slot}, bus'ta {VirtualPadsOnBus()} sanal kumanda)");
             return true;
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception && _client != null)
+        {
+            // ViGEmBus var ama takma bitmedi (açılışta sistem meşgulken "İşlem başarıyla tamamlandı" hatası). Hedef birkaç saniye
+            // sonra yine de bus'a düşüyor; bağlantı hemen kapatılırsa bus onu kaldıramıyor ve yeniden başlatmaya dek sahipsiz
+            // "hayalet" kumanda kalıyor (oyunlar fazladan kumanda görür, yuvalar kayar). Bağlantı bir sonraki denemeye dek açık kalır.
+            try { (pad as IDisposable)?.Dispose(); } catch { }
+            _halfPlugged = true;
+            Status = "Sanal kumanda yeniden deneniyor";
+            _retryAt = now + 5_000;
+            Log.Write("Sanal kumanda takılamadı, 5 sn sonra yeniden denenecek: " + ex.Message);
+            return false;
         }
         catch (Exception ex)
         {
+            try { (pad as IDisposable)?.Dispose(); } catch { }
             Status = "ViGEmBus sürücüsü bulunamadı";
             _client?.Dispose(); _client = null;
             _retryAt = now + 10_000;
@@ -53,6 +75,20 @@ public sealed class VirtualPad : IDisposable
             return false;
         }
     }
+
+    private bool _halfPlugged;
+
+    /// <summary>ViGEmBus'taki sanal Xbox 360 kumandası sayısı (günlük için; hayalet kaldı mı görülsün).</summary>
+    internal static int VirtualPadsOnBus()
+    {
+        try { return CountVirtualPads(Native.DeviceTree.PresentIds(), Native.DeviceTree.Parent); }
+        catch { return -1; }
+    }
+
+    /// <summary>Üst aygıtı ROOT\ olan (ViGEmBus) USB\VID_045E&amp;PID_028E\&lt;seri&gt; aygıtları.</summary>
+    internal static int CountVirtualPads(IEnumerable<string> presentIds, Func<string, string?> parentOf) =>
+        presentIds.Count(id => id.StartsWith(@"USB\VID_045E&PID_028E\", StringComparison.OrdinalIgnoreCase)
+                               && parentOf(id) is { } p && p.StartsWith(@"ROOT\", StringComparison.OrdinalIgnoreCase));
 
     public void Unplug()
     {

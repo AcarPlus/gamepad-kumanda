@@ -13,7 +13,7 @@ $list = $null | & $cli --dev-list
 foreach ($line in $list) {
     if ($line -notmatch '^--dev-hide "(.+)"$') { continue }
     $id = $Matches[1]
-    if ($id -notmatch '^USB\VID_[0-9A-Fa-f]{4}&PID_[0-9A-Fa-f]{4}&MI_[0-9A-Fa-f]{2}\[0-9A-Za-z&]+$') { continue }
+    if ($id -notmatch '^USB\\VID_[0-9A-Fa-f]{4}&PID_[0-9A-Fa-f]{4}&MI_[0-9A-Fa-f]{2}\\[0-9A-Za-z&]+$') { continue }
     if (-not (Get-PnpDevice -InstanceId $id -PresentOnly -ErrorAction SilentlyContinue)) { continue }
     & pnputil.exe /restart-device "$id" | Out-Null
 }

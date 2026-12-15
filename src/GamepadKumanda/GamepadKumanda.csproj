@@ -13,7 +13,7 @@
     <AssemblyTitle>Navi</AssemblyTitle>
     <Company>AcarPlus</Company>
     <Product>Navi</Product>
-    <Version>0.10.1</Version>
+    <Version>0.13.2</Version>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
@@ -24,7 +24,7 @@
     <Using Remove="System.Drawing" />
     <Resource Include="Assets\app.ico" />
     <Resource Include="Assets\logo.png" />
-    <None Include="..\..\tools\kumanda-yenile-gorev.cmd;..\..\tools\kumanda-yenile-gorev.ps1" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" Link="%(Filename)%(Extension)" />
+    <None Include="..\..\tools\kumanda-yenile-gorev.cmd;..\..\tools\kumanda-yenile-gorev.ps1;..\..\tools\navi-yonetici-gorev.ps1" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" Link="%(Filename)%(Extension)" />
     <InternalsVisibleTo Include="GamepadKumanda.Tests" />
   </ItemGroup>
 

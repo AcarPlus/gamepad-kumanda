@@ -31,7 +31,7 @@ public sealed partial class AppSettings
 
     /// <summary>Ayar dosyası sürümü (yeni varsayılanları eski dosyalara bir kez eklemek için).</summary>
     public int SettingsVersion { get; set; }
-    public const int CurrentVersion = 11;
+    public const int CurrentVersion = 14;
 
     public static Dictionary<PadButton, PadAction> DefaultBindings() => new()
     {
@@ -55,7 +55,9 @@ public sealed partial class AppSettings
     private static readonly JsonSerializerOptions Json = new()
     {
         WriteIndented = true,
-        Converters = { new TolerantActionConverter(), new JsonStringEnumConverter() },
+        Converters = {
+            new TolerantActionConverter(),
+            new JsonStringEnumConverter() },
     };
 
     public static string DefaultPath => Path.Combine(
@@ -73,7 +75,12 @@ public sealed partial class AppSettings
                 {
                     int was = s.SettingsVersion;
                     s.Normalize();
-                    if (was != CurrentVersion) try { s.Save(path); } catch { /* göç bir dahaki açılışta yeniden yapılır */ }
+                    if (was != CurrentVersion)
+                    {
+                        // Eski sürüm yeni ayar dosyasını okuyamayabilir (bilmediği ad): göçten önceki hâli yedekte kalsın
+                        try { if (was < CurrentVersion) File.Copy(path, Path.ChangeExtension(path, $".v{was}.yedek.json"), true); } catch { }
+                        try { s.Save(path); } catch { /* göç bir dahaki açılışta yeniden yapılır */ }
+                    }
                     return s;
                 }
             }
@@ -121,6 +128,7 @@ public sealed partial class AppSettings
 }
 
 /// <summary>Eski/yeni sürümlerde olmayan eylem adlarını "Yok" sayar (ayar dosyası bozulmasın).</summary>
+
 internal sealed class TolerantActionConverter : JsonConverter<PadAction>
 {
     public override PadAction Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
